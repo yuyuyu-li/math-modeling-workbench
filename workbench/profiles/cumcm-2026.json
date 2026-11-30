@@ -1,0 +1,20 @@
+{
+  "id": "cumcm-2026",
+  "contest": "cumcm",
+  "year": 2026,
+  "checked_at": "2026-11-23",
+  "source_status": "OFFICIAL_PAGES_READ",
+  "default_submission_language": "zh",
+  "required_submission_language": null,
+  "language_note": "Chinese is the workbench default; the cited format page says no English abstract translation is required, rather than specifying an English ban. Verify any alternative with target rules/local organizer.",
+  "sources": [
+    "https://www.mcm.edu.cn/html_cn/node/4cd596519c9eb9fbd866398f6df0caa3.html",
+    "https://www.mcm.edu.cn/html_cn/node/fef94648f2836ab6cc81586f4c38512b.html",
+    "https://www.mcm.edu.cn/html_cn/node/9d8e511fe7a1447b35f53a82c908e2e0.html"
+  ],
+  "solution": {"formats": [".pdf", ".docx"], "max_bytes": 20000000, "size_inclusive": true, "count_scope": "body_only", "max_body_pages": 30, "contents": "omit", "first_page": "summary", "identity_pages_in_electronic": false},
+  "support": {"accepted": true, "formats": [".zip", ".rar"], "max_bytes": 20000000, "size_inclusive": true},
+  "ai": {"declaration": "before_references", "details": "support/AI工具使用详情.pdf", "separate_details_when_used": true},
+  "deadlines": {"start": null, "stop": null, "upload": null},
+  "unverified": ["Target-year registration/submission notice, local division additions and deadlines must be checked for each project."]
+}

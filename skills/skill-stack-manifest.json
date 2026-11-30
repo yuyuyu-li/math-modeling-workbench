@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-09-10T12:22:36.834Z",
+  "active_controller": {
+    "name": "cumcm-champion-workflow",
+    "path": "skills/cumcm-champion-workflow/SKILL.md",
+    "activation": "AGENTS.md project instruction",
+    "tree_sha256": "77c913c81140ea6cc4d22226511303a66672c0af32295e041ac82f7eba3dc62b",
+    "files": {
+      "agents/openai.yaml": "f0c6b6e0294065d91a9ac3591cd11197ef68f21b126d1ef63183c2007507e723",
+      "references/audit-routing.md": "d50a3ec6efc40976496e25d46a2a4a8e9d06c0031e755ae329f532526120a752",
+      "references/evidence-and-state.md": "ae0e58d9e07e52e5662149727c2729d8b5e4b028c71d37eb9885a3d6aadbfab1",
+      "references/integration-and-delivery.md": "5a128c132aebe543f0e8f50401088f15f4cb3b3b01b4f24498f596d60ceb63b9",
+      "references/quality-gates.md": "204571f623e33d57415c7a78e10347427814b4201abb1ee5503c6ec9078e9a11",
+      "references/recovery-and-time.md": "508001c48716458df5a212ded1189bee22c3b1d5029947bf6edf3bc4c69e5659",
+      "references/workflow.md": "803680fd7676b524374b9766de3be1584230f372ef0cda92b4407ad1064b758d",
+      "SKILL.md": "3812882c55044235ab5c0c403c9076815b7b5021b87b0a764fab453abbd88292"
+    }
+  },
+  "deprecated_controller": {
+    "name": "cumcm-full-workflow",
+    "path": ".agents/skills/cumcm-full-workflow/SKILL.md",
+    "status": "DO_NOT_USE; blocked from removal by Codex protected configuration tree"
+  },
+  "specialist_skills": [
+    "bzd-abstract-checker",
+    "bzd-ai-usage-disclosure",
+    "bzd-model-assumption-checker",
+    "bzd-model-dictionary",
+    "bzd-model-solution-checker",
+    "bzd-paper-aigc-auditor",
+    "bzd-paper-format-checker",
+    "bzd-problem-analysis-checker",
+    "bzd-problem-restatement",
+    "bzd-reference-appendix-checker",
+    "bzd-symbol-notation-checker",
+    "math-modeling",
+    "math-modeling-contest-route-selection",
+    "modelviz-skill"
+  ],
+  "prior_validation_before_20261108_upgrade": {
+    "structure": "PASS",
+    "broken_links": 0,
+    "independent_forward_test": "PASS",
+    "prior_defects_closed": 12,
+    "remaining_note": "Current-turn skill registry may still display deprecated draft; AGENTS.md overrides it for this project."
+  },
+  "updated_at": "2026-11-26T10:18:20.383180+00:00",
+  "paper_editor": {
+    "path": "skills/modeling-paper-editor/SKILL.md",
+    "files": {
+      "references/官方与GitHub学习协议.md": "cbf812add85401582e74a01976063143ce737b1998605e791f0372b15214c0be",
+      "references/审稿与整合.md": "2ade0a0f850f4476ae5b443ca51fd4f0f4069ed41c6dab3c03e652317e126456",
+      "references/工程仿真与设计验收.md": "c4c2743ac47821b2a8ad693f525e0a8edbb7601d337be104995e80109afb294d",
+      "references/论证与表达.md": "dcce0306c4b09ef7befd86833ada8e5dc2813f73f359a02de0c1644634e8267e",
+      "SKILL.md": "bc1c66aeae817ab54e946bd91650d76b70f6acac532723aa28d52612e9300c98"
+    }
+  },
+  "contest_profiles": {
+    "mcm-icm-preparation": {
+      "path": "skills/mcm-icm-preparation/SKILL.md",
+      "activation": "AGENTS.md project instruction",
+      "files": {
+        "agents/openai.yaml": "5ed1740f216baa6f3ca7ace5b28035cdb11dca998ffbcbb25d1376cc0c356c9c",
+        "references/english-and-delivery.md": "ff0f4ef2aeb6c957a6c35ac8a7341cd724f5b1da0756ec6f9c1189a3ae725e1c",
+        "references/model-and-validation.md": "f74bb7aaeb419693146f9d621245d0cf3f37a93b932806b92629bffe5d17b53f",
+        "references/official-rules.md": "6115175c11d10cb1e9b467c70eed8c6f762288b577461dd951b59355edf1808a",
+        "references/paper-lessons-2026.md": "ff59e8f2c32d38dc95b66c4aeccb5b8de341258efd2576a22023b6ff281962e7",
+        "references/training-and-time.md": "db6e630817343354be0814758c2a2aace34065602d0241e171d11b32f0e7100f",
+        "scripts/preflight_pdf.py": "ea9bff100dad5e1eed7919a75426e3b07b5592881d75822161d622209b4d3ff1",
+        "SKILL.md": "039263ce4a1704e591d7bad4aba4e832bc743ec2bb25ffcb8dc7cee76cc5fff1"
+      }
+    }
+  },
+  "validation": {
+    "structure": "PASS",
+    "broken_links": 0,
+    "behavior_tests": {
+      "tests": 121,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "independent_review": {
+      "status": "RECORD_ATTACHED",
+      "path": "work/apmcm-b-learning-20261126/review-index.json",
+      "sha256": "cbdaaeb3fc371a7ab3724151e24c2b5b94f167369de6461aba8c66073760ee62",
+      "note": "Attachment preserves an existing review; read it for scope. Refresh does not perform a review."
+    },
+    "evidence": "work/douyin-author-learning-20261124/round-02/workbench-check-04/validation.json",
+    "scope": "Workbench upgrade only; no modeling, translation, rendered paper or submission verified"
+  },
+  "workbench_entry": {
+    "name": "modeling-workbench",
+    "path": "skills/modeling-workbench/SKILL.md",
+    "files": {
+      "agents/openai.yaml": "fc59bfb69f10ed8566e688efeccf3fa9f9bb0e0fec40346dad595359b1e25bf7",
+      "references/bilingual-evidence.md": "38a0cd8843353b413160beb6dc0b0d2bde607c300586a72fc0769b2b5c450984",
+      "references/contest-and-language.md": "980604ebd67b03fc5bdb3c8aa0ffd1156ec50cdc09060ce82287947a3564fff2",
+      "references/creator-learning.md": "093105a3c8a4f131584200eb92a594acae6607dc271bdf768b4106a632bc0a4b",
+      "references/experiment-evidence.md": "85e91e42e6587329d220e1f339fa5c599905ba3e0b55ebe0eea5d7afb825d042",
+      "SKILL.md": "92ad3f1241a925863b7ab2169fb167cb373b227afae5162c733521d8c11a7971"
+    }
+  },
+  "workbench": {
+    "root": "workbench",
+    "files": {
+      "experiments.py": "348a366f476c08a22f0b730c10be6f4f674698ed1f835ed40eb8c69e7891c5e3",
+      "manage.py": "8ade1580277af19784de078633802ce93c4b5758414126c652ff5b7d0fc6bbc8",
+      "profiles/cumcm-2026.json": "ebc421acf7cbb88c1d048cfbdbbd91e69d140688306d14f6dbac7be0205bcf79",
+      "profiles/mcm-icm-2027.json": "b20403aa9821db43e00371a5343b457f16c718cee0e40b2265cbe87a1d36a03a",
+      "profiles/practice.json": "0e07f3da6e56633278dcfb4743c4877fad5a66746130a1e33102968871e028f0",
+      "pytest.ini": "5e3f9b04edd5879ed2fb0ee5bb0267cd182a8afc63ee0eef459d969b5ca730b1",
+      "refresh.py": "506176854d2ff53bc275d78ccc880ae46b6cde858f05d514e1f546bf557c8427",
+      "registry.json": "20088931f33172487ad6507e3b97dc2538c7d2cb3e9fc1c28c39e480eb94a995",
+      "rule-evidence/2026-11-23/comap-ai.pdf": "d6272d6aabeff5cccfcda0554277ed569db4e8f4d855e0dd24b8b2ecd9b32331",
+      "rule-evidence/2026-11-23/comap-rules.html": "f85fe50293734d3553b1c4ad313d4932dbe716696675792a75fc3a18108ee8b6",
+      "rule-evidence/2026-11-23/comap-submission.pdf": "60e559b16abadc448802debd18d9b341d6fa90b75530a8c84cc620c124ac4143",
+      "rule-evidence/2026-11-23/cumcm-ai.html": "5b80b9b932cac141f72d3b3932f82de0f5c5371180b7c471dab4f2028590af58",
+      "rule-evidence/2026-11-23/cumcm-format.html": "2aa27a6c74ddc0385c924f29fac1d91ab1511f15a01042cdc2ee8a6d49293e8a",
+      "rule-evidence/2026-11-23/cumcm-participation.html": "30184d8062ad4f6a7c3575fd7da89f99c78b9312e1fed58037a07982b6bfe4cd",
+      "rule-evidence/2026-11-23/sources.json": "68c7e3106286ad6186853e7abce538e8584ea44cebe48be1b527703f99ce92a8",
+      "tests/test_cli_integration.py": "03a0bf27d9a2f0f3837b9798bbbdc90a964764af665ef70ab2e0d939d490a720",
+      "tests/test_experiments.py": "3b1dad7874d087204b8fbe1cd96ebde127272c085edbf3e0de754abb479a785f",
+      "tests/test_manage.py": "8ba313b340ce9a804986ce9872d148403cfd5ea76afbc7ac7ce2e908f53ea6c0",
+      "tests/test_verification_evidence.py": "f65dbee16c8154c0d838c53ca4b99e0631dcedb1085b12925bdfeb2dc6d5bb5d",
+      "verify.py": "a67e5e7af4c9815bfac6fdbbfd935f21a6bb1684f9a8d751a13adcc5cb90a227",
+      "使用指南.md": "640546046c8572d585344a1e97789fba5ecf08f6262d8f993a91cd9cf30e3490"
+    },
+    "registry": "workbench/registry.json"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "practice", "contest": "practice", "year": null,
+  "checked_at": null, "source_status": "INTERNAL_PRACTICE_ONLY",
+  "default_submission_language": "zh", "required_submission_language": null,
+  "sources": [], "solution": {"formats": [".pdf", ".docx", ".tex"]},
+  "support": {"accepted": true}, "ai": {"details": "internal_truthful_log"},
+  "deadlines": {}, "unverified": ["Practice profile grants no contest eligibility or submission clearance."]
+}

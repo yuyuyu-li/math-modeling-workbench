@@ -1,0 +1,19 @@
+{
+  "id": "mcm-icm-2027",
+  "contest": "mcm-icm",
+  "year": 2027,
+  "checked_at": "2026-11-23",
+  "source_status": "OFFICIAL_PAGES_READ",
+  "default_submission_language": "en",
+  "required_submission_language": "en",
+  "sources": [
+    "https://www.contest.comap.com/undergraduate/contests/mcm/instructions.php",
+    "https://www.contest.comap.com/undergraduate/contests/mcm/flyer/Contest_AI_Policy.pdf",
+    "https://www.contest.comap.com/undergraduate/contests/mcm/flyer/MCM-ICM_SubProcess.pdf"
+  ],
+  "solution": {"formats": [".pdf"], "max_bytes": 25000000, "size_inclusive": false, "count_scope": "solution_except_trailing_ai_report", "max_solution_pages": 25, "minimum_type_pt": 12, "first_page": "summary_sheet", "contents": "optional_included_in_limit", "filename": "control_number.pdf"},
+  "support": {"accepted": false},
+  "ai": {"declaration": "inline_and_references", "details": "trailing_same_pdf", "excluded_from_solution_limit": true},
+  "deadlines": {"registration": "2027-01-29T04:00:00+08:00", "start": "2027-01-29T06:00:00+08:00", "stop": "2027-02-02T09:00:00+08:00", "upload": "2027-02-02T10:00:00+08:00"},
+  "unverified": ["Recheck changes at live contest start and before delivery; a shared snapshot is not project-level rule clearance."]
+}

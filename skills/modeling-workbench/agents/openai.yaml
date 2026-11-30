@@ -1,0 +1,4 @@
+interface:
+  display_name: "国赛美赛双语数模工作台"
+  short_description: "统一管理国赛美赛项目、中文英文证据与论文版本，按赛事检查规则和交付差异"
+  default_prompt: "使用 $modeling-workbench 盘点当前项目并按目标赛事和语言推进可验证的建模交付。"

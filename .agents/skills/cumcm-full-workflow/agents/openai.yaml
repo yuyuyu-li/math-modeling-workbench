@@ -1,0 +1,7 @@
+interface:
+  display_name: "国赛数模全流程"
+  short_description: "统一编排选题、建模、计算、论文、终审与提交"
+  brand_color: "#0F766E"
+  default_prompt: "Use $cumcm-full-workflow to run this modeling contest project from verified rules and route selection through reproducible computation, paper audits, and a submission-ready checkpoint."
+policy:
+  allow_implicit_invocation: true

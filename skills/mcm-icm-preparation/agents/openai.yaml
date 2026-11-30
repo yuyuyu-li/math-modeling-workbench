@@ -1,0 +1,4 @@
+interface:
+  display_name: "美赛备赛与规则适配"
+  short_description: "基于官方规则与展示论文，适配美赛选题、模型验证、英文摘要和候选 PDF 检查"
+  default_prompt: "使用 $mcm-icm-preparation 核验目标届美赛规则，评估备赛差距并推进可验证的训练或项目交付。"
