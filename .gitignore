@@ -1,6 +1,7 @@
 # The workspace root also holds local competition projects. Share only these paths.
 /*
 !/.gitignore
+!/README.md
 !/AGENTS.md
 !/使用指南.md
 !/skills/
