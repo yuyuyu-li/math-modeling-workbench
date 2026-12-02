@@ -1,0 +1,26 @@
+# The workspace root also holds local competition projects. Share only these paths.
+/*
+!/.gitignore
+!/AGENTS.md
+!/使用指南.md
+!/skills/
+!/workbench/
+!/utils/
+!/.agents/
+/.agents/*
+!/.agents/skills/
+
+# Project registrations and downloaded rule archives belong to this workspace.
+/workbench/registry.json
+/workbench/rule-evidence/
+
+# Generated files and local settings inside shared directories.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+node_modules/
+.env
+.env.local
