@@ -39,6 +39,8 @@ For existing experiment outputs, read [experiment-evidence.md](references/experi
 - DOCX/LaTeX/figures: read existing tool skills, use target-language fonts and captions, render and inspect actual outputs. Code and raw figure data remain shared. Do not duplicate computation merely to relabel a plot.
 - Skill/workbench maintenance: change only shared tooling and instructions within authorized scope. Do not start solving a contest, claim production gates or generate paper placeholders as finished work.
 
+For stronger modeling, solving or evidence-based writing, route the selected role through the shared [model validation protocol](../../.agents/skills/math-modeling/references/模型验证协议.md). It supplies problem-specific checks for optimization, prediction, mechanisms and evaluation, and maps their evidence to the strength of paper conclusions.
+
 The workbench's dependency/skill manifest can be refreshed after validated changes, while dated past test results remain historical. Complete this upgrade through actual behavior tests and a bounded independent forward scenario when skill-creator calls for it. Do not characterize either as an award benchmark.
 
 Use `workbench/verify.py --evidence-dir <new-workspace-relative-run-directory>` to execute the current suite with immutable run evidence, then `workbench/refresh.py --evidence-dir <same-directory>`. Refresh rejects missing, failed, modified or stale evidence; it must not stamp current hashes onto an old JUnit result as if current tests ran. Optionally attach a real independent review record using --review-record; attachment does not rerun it. Test fixtures and CLI smoke text are synthetic and never counted as completed competition papers.

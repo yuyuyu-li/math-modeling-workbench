@@ -38,6 +38,7 @@ description: 面向数学建模论文手，统筹整篇论文写作、章节重�
 - 美赛（MCM/ICM）写作：先读 `../mcm-icm-preparation/SKILL.md` 及其英文交付规范，采用当届英文 Summary Sheet、页数与 AI 披露要求；保持本入口与现有论文手唯一主稿关系。学习 2026 国赛展示论文时再读该技能的 `references/paper-lessons-2026.md`，不把展示身份当作已核奖或已复现。
 
 - 写模型、结果、讨论或摘要：读 [论证与表达.md](references/论证与表达.md)。
+- 解释求解质量、预测改进、仿真可信度或排名稳定性：读共用的 [模型验证协议](../../.agents/skills/math-modeling/references/模型验证协议.md)，把关键结果、验证范围与允许的结论强度写入既有写作底稿。
 - 工程仿真驱动的优化与尺寸/材料设计：另读 [工程仿真与设计验收](references/工程仿真与设计验收.md)，检查工况可比、空间场验证、物理量映射与最终方案约束回代。
 - 规划章节或修复整篇：读 [审稿与整合.md](references/审稿与整合.md)。
 - 用户要求学习优秀论文、GitHub 仓库、评委点评，或正式写作需要外部校准：读 [官方与GitHub学习协议.md](references/官方与GitHub学习协议.md)。

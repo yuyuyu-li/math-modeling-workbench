@@ -18,11 +18,12 @@ def tracked_files(root):
     paths += [p for p in (root/'workbench/tests').rglob('*') if p.is_file()
               and not {'__pycache__','.pytest_cache'}.intersection(p.parts)]
     paths += list((root/'workbench/profiles').rglob('*.json'))
-    paths += [p for p in (root/'work/contest-upgrade-20261108').rglob('*.py')
-              if '__pycache__' not in p.parts]
-    paths += [root/'skills/mcm-icm-preparation/scripts/preflight_pdf.py',
-              root/'work/contest-upgrade-20261108/test_preflight.py']
-    for directory in [root,root/'workbench',root/'work']:
+    for directory in [root/'skills', root/'.agents/skills/math-modeling']:
+        paths += [p for p in directory.rglob('*') if p.is_file()
+                  and p.suffix in {'.py', '.md', '.json', '.yaml'}
+                  and p.name != 'skill-stack-manifest.json'
+                  and not {'__pycache__', '.pytest_cache'}.intersection(p.parts)]
+    for directory in [root,root/'workbench']:
         for name in ['pytest.ini','.pytest.ini','pyproject.toml','tox.ini','setup.cfg','conftest.py']:
             path=directory/name
             if path.is_file(): paths.append(path)
@@ -76,7 +77,7 @@ def main():
             raise ValueError('Evidence directory already exists. Use a new run directory; prior evidence is immutable.')
         out.mkdir(parents=True)
         command = [sys.executable, '-X', 'utf8', '-m', 'pytest',
-                   str(ROOT/'workbench/tests'), str(ROOT/'work/contest-upgrade-20261108/test_preflight.py'),
+                   str(ROOT/'workbench/tests'),
                    '-q', '-c', str(ROOT/'workbench/pytest.ini'), f'--confcutdir={ROOT}',
                    '-p', 'no:cacheprovider', f'--junitxml={out / "behavior-tests.xml"}']
         record = {'status':'RUNNING', 'started_at':datetime.now(timezone.utc).isoformat(),

@@ -14,7 +14,7 @@ def fixture(root):
     (root/'workbench/tests').mkdir(parents=True)
     (root/'workbench/profiles').mkdir()
     (root/'workbench/manage.py').write_text('# synthetic version 1',encoding='utf-8')
-    for p in ['skills/mcm-icm-preparation/scripts/preflight_pdf.py','work/contest-upgrade-20261108/test_preflight.py']:
+    for p in ['skills/mcm-icm-preparation/scripts/preflight_pdf.py']:
         file=root/p; file.parent.mkdir(parents=True,exist_ok=True); file.write_text('# synthetic',encoding='utf-8')
     out=root/'evidence'; out.mkdir()
     xml=out/'behavior-tests.xml'
@@ -71,7 +71,9 @@ def test_running_record_is_incomplete_not_failed(tmp_path):
 
 @pytest.mark.parametrize('relative',[
     'workbench/tests/nested/sample_test.py','workbench/tests/conftest.py',
-    'pytest.ini','workbench/tests/fixtures/numbers.json'])
+    'pytest.ini','workbench/tests/fixtures/numbers.json',
+    'skills/cumcm-champion-workflow/SKILL.md',
+    '.agents/skills/math-modeling/references/模型验证协议.md'])
 def test_new_collected_or_fixture_file_invalidates_old_run(tmp_path,relative):
     out=fixture(tmp_path)
     path=tmp_path/relative; path.parent.mkdir(parents=True,exist_ok=True)

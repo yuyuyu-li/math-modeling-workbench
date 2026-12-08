@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import hashlib
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -24,6 +25,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--evidence-dir',required=True,help='Workspace-relative directory produced by verify.py')
     parser.add_argument('--review-record',help='Optional workspace-relative independent review record; attachment is not a new review')
+    parser.add_argument('--validator', type=Path, help='Path to skill-creator quick_validate.py')
     args=parser.parse_args()
     OUT=manage.inside(ROOT,args.evidence_dir)
     proof=verify.evidence_status(ROOT,OUT)
@@ -38,7 +40,11 @@ def main():
         independent={'status':'RECORD_ATTACHED','path':args.review_record,'sha256':manage.digest(record_path),
                      'note':'Attachment preserves an existing review; read it for scope. Refresh does not perform a review.'}
     skills=['modeling-workbench','cumcm-champion-workflow','modeling-paper-editor','mcm-icm-preparation']
-    validator=Path('C:/Users/Liyujun/.codex/skills/.system/skill-creator/scripts/quick_validate.py')
+    codex_directory = Path(os.environ.get('CODEX_HOME', str(Path.home()/'.codex')))
+    validator = args.validator or codex_directory/'skills/.system/skill-creator/scripts/quick_validate.py'
+    if not validator.is_file():
+        print(json.dumps({'manifest_updated': False, 'error': 'Skill validator unavailable. Pass --validator with quick_validate.py.'}))
+        return 1
     structural=[]
     links=[]
     for name in skills:
@@ -62,6 +68,9 @@ def main():
              'discovery':manage.discover(ROOT)}
     manage.write_json(OUT/'validation.json',summary)
     manifest_path=ROOT/'skills/skill-stack-manifest.json'
+    if links or any(item['exit_code'] for item in structural):
+        print(json.dumps({'manifest_updated': False, 'broken_links': len(links), 'skill_structure': structural}, ensure_ascii=False))
+        return 1
     old=manage.read_json(manifest_path)
     if not (OUT/'prior-skill-stack-manifest.json').exists():
         manage.write_json(OUT/'prior-skill-stack-manifest.json',old)
@@ -73,6 +82,10 @@ def main():
     old['paper_editor']['files']=tree(ROOT/'skills/modeling-paper-editor')
     old['contest_profiles']['mcm-icm-preparation']['files']=tree(ROOT/'skills/mcm-icm-preparation')
     old['workbench']={'root':'workbench','files':tree(ROOT/'workbench'), 'registry':'workbench/registry.json'}
+    old['production_skill_versions'] = {
+        name: value for name, value in proof['versions'].items()
+        if name.startswith('.agents/skills/math-modeling/')
+    }
     old['validation']={'structure':'PASS' if all(s['exit_code']==0 for s in structural) else 'FAIL',
                        'broken_links':len(links),'behavior_tests':tests,
                        'independent_review':independent,

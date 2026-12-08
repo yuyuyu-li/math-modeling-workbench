@@ -61,11 +61,14 @@ def test_cli_rejects_unavailable_year_before_creation(tmp_path):
     assert '2028' in report['error'] and not (tmp_path/'projects/future').exists()
 
 
-def test_default_workspace_resolves_from_script_when_cwd_is_nested():
-    nested=ROOT/'projects/mcm-icm-2027-preparation/paper/en'
-    proc=subprocess.run([sys.executable,'-X','utf8',str(SCRIPT),'list'],cwd=nested,
+def test_default_workspace_resolves_from_script_when_cwd_is_nested(tmp_path):
+    clone=tmp_path/'clone'
+    shutil.copytree(ROOT/'workbench',clone/'workbench',ignore=shutil.ignore_patterns('__pycache__','registry.json'))
+    nested=clone/'workbench/tests'
+    script=clone/'workbench/manage.py'
+    proc=subprocess.run([sys.executable,'-X','utf8',str(script),'list'],cwd=nested,
                         capture_output=True,text=True,encoding='utf-8')
     assert proc.returncode==0
     actual=json.loads(proc.stdout)
-    expected=json.loads((ROOT/'workbench/registry.json').read_text(encoding='utf-8'))
+    expected={'schema_version':1,'projects':[]}
     assert actual==expected
