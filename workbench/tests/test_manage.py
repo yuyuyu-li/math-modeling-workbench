@@ -346,3 +346,38 @@ def test_result_registration_refuses_project_config_overwrite(workspace):
     before=(base/'project.json').read_bytes()
     with pytest.raises(ValueError): wb.register_result(workspace,'sample','cost','results/output.json',['cost'],'CNY','toy')
     assert (base/'project.json').read_bytes()==before
+
+
+def test_doctor_reports_the_interpreter_that_was_probed():
+    report = wb.doctor()
+    assert report['executable_path'] == wb.sys.executable
+    assert report['python'] == wb.sys.version.split()[0]
+
+
+def test_doctor_reports_importable_modules_only(tmp_path, monkeypatch):
+    """A module that exists but raises on import must not be reported available."""
+    (tmp_path/'half_installed.py').write_text('import absent_package_zzz\n', encoding='utf-8')
+    monkeypatch.syspath_prepend(str(tmp_path))
+    assert wb.importlib.util.find_spec('half_installed') is not None
+    probe = wb.probe_module('half_installed')
+    assert probe['status'] == 'BROKEN'
+    assert 'absent_package_zzz' in probe['detail']
+
+
+def test_doctor_separates_missing_from_broken(tmp_path, monkeypatch):
+    (tmp_path/'broken_probe.py').write_text('raise RuntimeError("probe failure")\n', encoding='utf-8')
+    monkeypatch.syspath_prepend(str(tmp_path))
+    assert wb.probe_module('broken_probe')['status'] == 'BROKEN'
+    assert wb.probe_module('absent_package_zzz')['status'] == 'MISSING'
+    assert wb.probe_module('json')['status'] == 'OK'
+
+
+def test_doctor_module_map_matches_module_details():
+    report = wb.doctor()
+    assert set(report['modules']) == set(wb.DOCTOR_MODULES)
+    for name, available in report['modules'].items():
+        assert available == (report['module_details'][name]['status'] == 'OK')
+    assert report['blocking']['modules_broken'] == [
+        n for n, i in report['module_details'].items() if i['status'] == 'BROKEN']
+    assert set(report['blocking']['executables_missing']).isdisjoint(
+        [n for n, p in report['executables'].items() if p])

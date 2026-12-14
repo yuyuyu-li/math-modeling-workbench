@@ -368,10 +368,40 @@ def check_project(root, project_id):
                               'AI disclosure and supporting archive contents', 'Actual team review/platform receipt']}
 
 
+DOCTOR_MODULES = ('numpy', 'scipy', 'pandas', 'matplotlib', 'sklearn', 'pdfplumber', 'docx', 'pytest')
+DOCTOR_EXECUTABLES = ('xelatex', 'latexmk', 'pandoc', 'soffice', 'pdftoppm')
+
+
+def probe_module(name):
+    """Import a module to prove it is usable; presence on disk is not enough.
+
+    A half-installed package (for example scipy without numpy) is found by
+    find_spec but raises on import, so reporting it as available would tell the
+    user a toolchain works when every later command will fail.
+    """
+    try:
+        importlib.import_module(name)
+    except ImportError as exc:
+        try:
+            present = importlib.util.find_spec(name) is not None
+        except (ImportError, ValueError):
+            present = False
+        return {'status': 'BROKEN' if present else 'MISSING', 'detail': str(exc)}
+    except Exception as exc:
+        return {'status': 'BROKEN', 'detail': f'{type(exc).__name__}: {exc}'}
+    return {'status': 'OK', 'detail': None}
+
+
 def doctor():
-    return {'python': sys.version.split()[0], 'modules': {name: importlib.util.find_spec(name) is not None
-            for name in ['numpy', 'scipy', 'pandas', 'matplotlib', 'sklearn', 'pdfplumber', 'docx', 'pytest']},
-            'executables': {name: shutil.which(name) for name in ['xelatex', 'latexmk', 'pandoc', 'soffice', 'pdftoppm']},
+    details = {name: probe_module(name) for name in DOCTOR_MODULES}
+    executables = {name: shutil.which(name) for name in DOCTOR_EXECUTABLES}
+    return {'python': sys.version.split()[0], 'executable_path': sys.executable,
+            'modules': {name: item['status'] == 'OK' for name, item in details.items()},
+            'module_details': details,
+            'executables': executables,
+            'blocking': {'modules_missing': [n for n, i in details.items() if i['status'] == 'MISSING'],
+                         'modules_broken': [n for n, i in details.items() if i['status'] == 'BROKEN'],
+                         'executables_missing': [n for n, p in executables.items() if not p]},
             'status': 'AVAILABILITY_ONLY_NOT_A_COMPILE_OR_RENDER_TEST'}
 
 

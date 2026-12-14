@@ -1,0 +1,18 @@
+# 可选依赖（不是运行工作台的必需项）
+#
+# workbench/manage.py 只用标准库，项目管理、结果登记和配置检查在无第三方包时也能运行。
+# 下列包供建模求解、数据处理、绘图与 PDF/Word 解析使用，正是 `manage.py doctor`
+# 逐个实际导入检查的那一组；缺失时 doctor 的 blocking 会列出缺项。
+#
+#   python -m pip install -r workbench/requirements-optional.txt
+#
+# 未固定版本：按当届任务和对应 Skill 的说明选择版本，装完用 doctor 复核。
+
+numpy
+scipy
+pandas
+matplotlib
+scikit-learn
+pdfplumber
+python-docx
+pytest
