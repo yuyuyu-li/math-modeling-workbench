@@ -68,12 +68,15 @@ python workbench/manage.py check practice-demo
 修改共享内容后，在仓库根目录检查并推送。
 
 ```powershell
+python workbench/manage.py linkcheck
 git status
 git add .
 git diff --cached --stat
 git commit -m "更新工作台和 skills"
 git push
 ```
+
+`linkcheck` 只校验入口文档与 `workbench/` 下 Markdown 的相对链接，发现失效引用时以非零退出，避免把死链推上去。
 
 新增根目录共享文件时，在 `.gitignore` 中添加对应的放行条目。技能自带的模板、示例数据和配套资源随技能一起维护。
 

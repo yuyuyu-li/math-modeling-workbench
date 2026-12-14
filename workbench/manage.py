@@ -405,6 +405,79 @@ def doctor():
             'status': 'AVAILABILITY_ONLY_NOT_A_COMPILE_OR_RENDER_TEST'}
 
 
+def doctor_exit_code(report, strict=False):
+    """BROKEN always fails; missing optional pieces only fail under --strict.
+
+    A missing module is an uninstalled optional package and a missing executable
+    is an absent external tool, so neither proves the workbench is unusable. A
+    BROKEN module was installed and cannot be imported, which breaks any later
+    command that needs it and must not be reported as a healthy environment.
+    """
+    blocking = report['blocking']
+    if blocking['modules_broken']:
+        return 1
+    if strict and (blocking['modules_missing'] or blocking['executables_missing']):
+        return 1
+    return 0
+
+
+LINK_ROOTS = ('README.md', 'AGENTS.md', '使用指南.md', 'workbench')
+LOCAL_ONLY = ('work/', 'projects/', 'workbench/registry.json', 'workbench/rule-evidence/')
+LINK_PATTERN = re.compile(r'!?\[[^\]]*\]\(([^)\s]+)\)')
+SKIP_SCHEMES = ('http://', 'https://', 'mailto:', 'tel:', 'data:', 'file:')
+LINK_SKIP_DIRS = {'__pycache__', '.pytest_cache', '.git', 'node_modules'}
+
+
+def _markdown_files(root, relative):
+    path = inside(root, relative)
+    if path.is_file():
+        return [path] if path.suffix.lower() == '.md' else []
+    if not path.is_dir():
+        raise ValueError(f'No such document or directory: {relative}')
+    return [p for p in path.rglob('*.md') if not LINK_SKIP_DIRS.intersection(p.parts)]
+
+
+def linkcheck(root, paths=None):
+    """Check relative links in the workbench's own published documents.
+
+    A link into work/ or projects/ points at author-local material that is never
+    published, so it is reported separately instead of failing the check. Links
+    inside skill-bundled third-party references are out of scope unless named
+    explicitly, because those documents are maintained upstream.
+    """
+    root = Path(root).resolve()
+    if paths:
+        selected = list(paths)  # Explicit targets must exist; a typo is an error.
+    else:
+        selected = [relative for relative in LINK_ROOTS if (root / relative).exists()]
+    files = sorted({p for relative in selected for p in _markdown_files(root, relative)})
+    missing, local_only, checked = [], [], 0
+    for doc in files:
+        text = doc.read_text(encoding='utf-8', errors='replace')
+        for match in LINK_PATTERN.finditer(text):
+            target = match.group(1).split('#')[0].strip()
+            if not target or target.startswith(SKIP_SCHEMES) or '://' in target:
+                continue
+            if '.' not in target and '/' not in target:
+                continue  # Notation such as x-x_0 is not a path.
+            checked += 1
+            resolved = (doc.parent / target).resolve()
+            if resolved.exists():
+                continue
+            if resolved.is_relative_to(root):
+                relative = resolved.relative_to(root).as_posix()
+            else:
+                relative = target
+            record = {'doc': doc.relative_to(root).as_posix(), 'target': target}
+            if relative.startswith(LOCAL_ONLY):
+                local_only.append(record)
+            else:
+                missing.append(record)
+    return {'scope': selected, 'files': len(files), 'links': checked,
+            'missing': missing, 'local_only': local_only,
+            'status': 'LINKCHECK_PASS' if not missing else 'LINKCHECK_FAIL'}
+
+
 def register_result(root, project_id, result_id, source, keys, unit, scope, replace=False):
     base, conf = find_project(root, project_id)
     source_path = inside(base, source)
@@ -469,8 +542,13 @@ def main():
     parser.add_argument('--workspace', type=Path, default=DEFAULT_ROOT)
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('discover')
-    sub.add_parser('doctor')
+    doctor_cmd = sub.add_parser('doctor')
+    doctor_cmd.add_argument('--strict', action='store_true',
+                            help='Also fail when optional modules or external tools are missing.')
     sub.add_parser('list')
+    link_cmd = sub.add_parser('linkcheck')
+    link_cmd.add_argument('--path', action='append', default=[],
+                          help='Document or directory to check; repeatable. Defaults to the entry documents and workbench/.')
     init = sub.add_parser('init')
     init.add_argument('id')
     init.add_argument('--contest', choices=['cumcm', 'mcm-icm', 'practice'], required=True)
@@ -509,6 +587,8 @@ def main():
             result = discover(root)
         elif args.command == 'doctor':
             result = doctor()
+        elif args.command == 'linkcheck':
+            result = linkcheck(root, args.path)
         elif args.command == 'list':
             result = entries(root)
         elif args.command == 'result-add':
@@ -531,6 +611,10 @@ def main():
                     raise ValueError('Report output must be a new .json file inside the workspace; never overwrite inputs/configs.')
                 write_json(output, {'scope': 'LIMITED_CONFIG_CHECK', 'projects': result})
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        if args.command == 'doctor':
+            return doctor_exit_code(result, args.strict)
+        if args.command == 'linkcheck':
+            return 1 if result['missing'] else 0
         return 1 if ((isinstance(result, list) and any(x.get('config_status') == 'FAIL' for x in result))
                      or (args.command=='experiment-check' and result['status']=='FAIL')) else 0
     except (ValueError, OSError, KeyError, TypeError, InvalidOperation, IndexError) as exc:
