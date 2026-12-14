@@ -25,7 +25,7 @@
 
 ## 开始使用
 
-在有仓库访问权限的 GitHub 账号下克隆，准备 Git 和 Python。
+在有仓库访问权限的 GitHub 账号下克隆，准备 Git 和 Python 3.9 及以上（工作台只用标准库，路径校验依赖 `Path.is_relative_to`）。
 
 ```powershell
 git clone https://github.com/yuyuyu-li/math-modeling-workbench.git
@@ -34,7 +34,7 @@ python workbench/manage.py doctor
 python workbench/manage.py list
 ```
 
-`doctor` 会列出 Python 包和文档工具的可用情况。根据实际任务及对应 Skill 的说明安装所需依赖。
+`doctor` 会列出 Python 包和文档工具的可用情况。建模、绘图与文档解析用的第三方包见 [workbench/requirements-optional.txt](workbench/requirements-optional.txt)，缺失时执行 `python -m pip install -r workbench/requirements-optional.txt` 后重跑 `doctor`。`xelatex`、`latexmk`、`soffice`、`pdftoppm` 属外部工具，需按目标交付链路另行安装。两项结果都只表示可用性，不代表已实际编译或渲染。
 
 创建一个本地练习项目，再检查配置。
 
