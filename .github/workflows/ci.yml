@@ -36,7 +36,21 @@ jobs:
         run: python workbench/manage.py check --all
 
       - name: Document links
-        run: python workbench/manage.py linkcheck
+        shell: bash
+        run: |
+          python workbench/manage.py linkcheck > linkcheck.json || true
+          cat linkcheck.json
+          python - <<'PY'
+          import json
+          import sys
+
+          with open('linkcheck.json', encoding='utf-8') as handle:
+              report = json.load(handle)
+          if report['missing']:
+              detail = '; '.join(f"{x['doc']} -> {x['target']}" for x in report['missing'])
+              print(f'::error::Broken links: {detail}')
+              sys.exit(1)
+          PY
 
       - name: Tests
         run: python -m pytest workbench/tests -q
