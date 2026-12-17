@@ -538,6 +538,13 @@ def bind_translation(root, project_id, target, target_language, result_ids, refr
 
 
 def main():
+    # Windows runners may start with a non-UTF-8 stdout (for example cp1252).
+    # Reports contain Chinese document names, so leaving the default encoding
+    # makes print() raise UnicodeEncodeError and turns a successful check into
+    # a misleading "error" with exit code 2.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workspace', type=Path, default=DEFAULT_ROOT)
     sub = parser.add_subparsers(dest='command', required=True)
