@@ -1,5 +1,7 @@
 # 数学建模工作台与 Skills
 
+[![workbench-ci](https://github.com/yuyuyu-li/math-modeling-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/yuyuyu-li/math-modeling-workbench/actions/workflows/ci.yml)
+
 面向国赛（CUMCM）和美赛（MCM/ICM）的个人数学建模工作台，整合项目管理、模型选择、编程求解、科研可视化、论文写作与专项检查。支持中文、英文工作材料，通过项目配置管理赛事、届次、工作语言、提交语言和权威主稿。
 
 ## 功能
@@ -76,7 +78,7 @@ git commit -m "更新工作台和 skills"
 git push
 ```
 
-`linkcheck` 只校验入口文档与 `workbench/` 下 Markdown 的相对链接，发现失效引用时以非零退出，避免把死链推上去。
+`linkcheck` 只校验入口文档与 `workbench/` 下 Markdown 的相对链接，发现失效引用时以非零退出，避免把死链推上去。推送到 `main` 或提出 PR 时，GitHub Actions 会在 Windows + Python 3.13 上依次运行 doctor、`check --all`、linkcheck 和完整测试套件；CI 不安装 LaTeX/LibreOffice/poppler，因此不启用 `doctor --strict`。
 
 新增根目录共享文件时，在 `.gitignore` 中添加对应的放行条目。技能自带的模板、示例数据和配套资源随技能一起维护。
 

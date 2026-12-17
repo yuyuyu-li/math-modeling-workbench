@@ -13,6 +13,15 @@
 #   scikit-learn 1.6.1 / pdfplumber 0.11.9 / python-docx 1.2.0 / pytest 8.3.4
 # 该组合的求解、线性代数、绘图与文档解析已冒烟通过；升级到 numpy 3.x 或
 # pandas 3.x 前先重跑测试套件，别只看导入成功。
+#
+# 2026-12-17 在隔离环境用 PyPI 最新版复验，141 项测试全部通过：
+#   numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / matplotlib 3.11.2 /
+#   scikit-learn 1.10.0 / pdfplumber 0.11.11 / python-docx 1.2.0 / pytest 9.2.0
+# 说明工作台本身兼容这两代依赖；pandas 2.x -> 3.x 属主版本跃迁，其他项目
+# 升级前仍需自行检查行为变化。本机共享环境另装有 streamlit / sklearn-compat /
+# numba，分别约束 pandas<3、scikit-learn<1.7、numpy<2.2、pillow<12，因此本机
+# 只升级 scipy 1.18.1 / matplotlib 3.11.2 / pytest 9.2.0，其余保留基线版本；
+# 该组合下 141 项测试也全部通过。workspace 的隔离环境仅用于兼容性验证。
 
 numpy
 scipy

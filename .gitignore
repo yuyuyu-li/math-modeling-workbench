@@ -10,6 +10,9 @@
 !/.agents/
 /.agents/*
 !/.agents/skills/
+!/.github/
+/.github/*
+!/.github/workflows/
 
 # Project registrations and downloaded rule archives belong to this workspace.
 /workbench/registry.json
