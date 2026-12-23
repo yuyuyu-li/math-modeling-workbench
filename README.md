@@ -1,5 +1,7 @@
 # 数学建模工作台与 Skills
 
+[![workbench-ci](https://github.com/yuyuyu-li/math-modeling-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/yuyuyu-li/math-modeling-workbench/actions/workflows/ci.yml)
+
 面向国赛（CUMCM）和美赛（MCM/ICM）的个人数学建模工作台，整合项目管理、模型选择、编程求解、科研可视化、论文写作与专项检查。支持中文、英文工作材料，通过项目配置管理赛事、届次、工作语言、提交语言和权威主稿。
 
 ## 功能
@@ -27,7 +29,7 @@
 
 ## 开始使用
 
-在有仓库访问权限的 GitHub 账号下克隆，准备 Git 和 Python。
+在有仓库访问权限的 GitHub 账号下克隆，准备 Git 和 Python 3.9 及以上（工作台只用标准库，路径校验依赖 `Path.is_relative_to`）。
 
 ```powershell
 git clone https://github.com/yuyuyu-li/math-modeling-workbench.git
@@ -36,7 +38,7 @@ python workbench/manage.py doctor
 python workbench/manage.py list
 ```
 
-`doctor` 会列出 Python 包和文档工具的可用情况。根据实际任务及对应 Skill 的说明安装所需依赖。
+`doctor` 会列出 Python 包和文档工具的可用情况。建模、绘图与文档解析用的第三方包见 [workbench/requirements-optional.txt](workbench/requirements-optional.txt)，缺失时执行 `python -m pip install -r workbench/requirements-optional.txt` 后重跑 `doctor`。`xelatex`、`latexmk`、`soffice`、`pdftoppm` 属外部工具，需按目标交付链路另行安装。两项结果都只表示可用性，不代表已实际编译或渲染。
 
 创建一个本地练习项目，再检查配置。
 
@@ -70,12 +72,15 @@ python workbench/manage.py check practice-demo
 修改共享内容后，在仓库根目录检查并推送。
 
 ```powershell
+python workbench/manage.py linkcheck
 git status
 git add .
 git diff --cached --stat
 git commit -m "更新工作台和 skills"
 git push
 ```
+
+`linkcheck` 只校验入口文档与 `workbench/` 下 Markdown 的相对链接，发现失效引用时以非零退出，避免把死链推上去。推送到 `main` 或提出 PR 时，GitHub Actions 会在 Windows + Python 3.13 上依次运行 doctor、`check --all`、linkcheck 和完整测试套件；CI 不安装 LaTeX/LibreOffice/poppler，因此不启用 `doctor --strict`。
 
 新增根目录共享文件时，在 `.gitignore` 中添加对应的放行条目。技能自带的模板、示例数据和配套资源随技能一起维护。
 

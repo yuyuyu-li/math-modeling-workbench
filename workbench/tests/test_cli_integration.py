@@ -1,5 +1,6 @@
 """Actual subprocess workflows in isolated workspaces; fixture text is not a paper."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -72,3 +73,15 @@ def test_default_workspace_resolves_from_script_when_cwd_is_nested(tmp_path):
     actual=json.loads(proc.stdout)
     expected={'schema_version':1,'projects':[]}
     assert actual==expected
+
+
+def test_cli_reports_chinese_paths_with_non_utf8_stdout(tmp_path):
+    """Windows CI can start with cp1252; Chinese filenames must not crash JSON output."""
+    (tmp_path/'README.md').write_text('[说明](使用指南.md)\n[本机](work/笔记.md)\n', encoding='utf-8')
+    (tmp_path/'使用指南.md').write_text('测试内容\n', encoding='utf-8')
+    env = dict(os.environ, PYTHONIOENCODING='cp1252')
+    proc = subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPT), '--workspace', str(tmp_path), 'linkcheck'],
+                          capture_output=True, env=env)
+    assert proc.returncode == 0, proc.stderr.decode('utf-8', 'replace')
+    report = json.loads(proc.stdout.decode('utf-8'))
+    assert report['status'] == 'LINKCHECK_PASS' and '使用指南.md' in proc.stdout.decode('utf-8')

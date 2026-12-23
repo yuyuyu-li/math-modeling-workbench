@@ -2,9 +2,9 @@
 """数学建模论文图的统一样式工具（向后兼容层）。
 
 本文件保留原有 API 以兼容 ``from utils.plot_style import ...`` 的外部代码。
-实际常量和工具函数已迁移到 tools/figure/scripts/style_constants.py。
-布局审计和导出功能由 tools/figure/scripts/visual_qa.py 和
-tools/figure/scripts/export_figure.py 替代。
+实际常量和工具函数已迁移到 .agents/skills/math-modeling/tools/figure/scripts/style_constants.py。
+布局审计和导出功能由 .agents/skills/math-modeling/tools/figure/scripts/visual_qa.py 和
+.agents/skills/math-modeling/tools/figure/scripts/export_figure.py 替代。
 """
 
 from __future__ import annotations
@@ -36,12 +36,22 @@ def _is_math_modeling_skill_root(path: Path) -> bool:
 
 
 def _find_skill_root(path: Path) -> Path | None:
+    """Locate the math-modeling skill root from this compatibility layer.
+
+    The skill may be the ancestor of this file (standalone layout) or a sibling
+    subtree of the repository that holds it (``.agents/skills/math-modeling``).
+    Only the ancestor case was handled before, so inside this repository the
+    exported ``SKILL_ROOT`` silently resolved to None.
+    """
     directory = path.resolve().parent
-    return next(
-        (candidate for candidate in (directory, *directory.parents)
-         if _is_math_modeling_skill_root(candidate)),
-        None,
-    )
+    for candidate in (directory, *directory.parents):
+        if _is_math_modeling_skill_root(candidate):
+            return candidate
+        for relative in (Path('.agents/skills/math-modeling'), Path('skills/math-modeling')):
+            nested = candidate / relative
+            if _is_math_modeling_skill_root(nested):
+                return nested
+    return None
 
 
 SKILL_ROOT = _find_skill_root(Path(__file__))
@@ -225,7 +235,7 @@ def resolve_output_stem(output_stem: str | Path) -> Path:
 # ---------------------------------------------------------------------------
 # 向后兼容：已被 tools/figure/ 新工具替代的函数
 # 以下函数保留以兼容现有测试和外部代码。新代码请使用
-# tools/figure/scripts/ 下的 setup_style、visual_qa、export_figure。
+# .agents/skills/math-modeling/tools/figure/scripts/ 下的 setup_style、visual_qa、export_figure。
 # ---------------------------------------------------------------------------
 
 def apply_publication_style(language: str = "zh", width: str = "report") -> dict:

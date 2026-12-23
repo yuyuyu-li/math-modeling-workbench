@@ -346,3 +346,76 @@ def test_result_registration_refuses_project_config_overwrite(workspace):
     before=(base/'project.json').read_bytes()
     with pytest.raises(ValueError): wb.register_result(workspace,'sample','cost','results/output.json',['cost'],'CNY','toy')
     assert (base/'project.json').read_bytes()==before
+
+
+def test_doctor_reports_the_interpreter_that_was_probed():
+    report = wb.doctor()
+    assert report['executable_path'] == wb.sys.executable
+    assert report['python'] == wb.sys.version.split()[0]
+
+
+def test_doctor_reports_importable_modules_only(tmp_path, monkeypatch):
+    """A module that exists but raises on import must not be reported available."""
+    (tmp_path/'half_installed.py').write_text('import absent_package_zzz\n', encoding='utf-8')
+    monkeypatch.syspath_prepend(str(tmp_path))
+    assert wb.importlib.util.find_spec('half_installed') is not None
+    probe = wb.probe_module('half_installed')
+    assert probe['status'] == 'BROKEN'
+    assert 'absent_package_zzz' in probe['detail']
+
+
+def test_doctor_separates_missing_from_broken(tmp_path, monkeypatch):
+    (tmp_path/'broken_probe.py').write_text('raise RuntimeError("probe failure")\n', encoding='utf-8')
+    monkeypatch.syspath_prepend(str(tmp_path))
+    assert wb.probe_module('broken_probe')['status'] == 'BROKEN'
+    assert wb.probe_module('absent_package_zzz')['status'] == 'MISSING'
+    assert wb.probe_module('json')['status'] == 'OK'
+
+
+def test_doctor_module_map_matches_module_details():
+    report = wb.doctor()
+    assert set(report['modules']) == set(wb.DOCTOR_MODULES)
+    for name, available in report['modules'].items():
+        assert available == (report['module_details'][name]['status'] == 'OK')
+    assert report['blocking']['modules_broken'] == [
+        n for n, i in report['module_details'].items() if i['status'] == 'BROKEN']
+    assert set(report['blocking']['executables_missing']).isdisjoint(
+        [n for n, p in report['executables'].items() if p])
+
+
+def report_with(broken=(), missing=(), executables=()):
+    return {'blocking': {'modules_broken': list(broken), 'modules_missing': list(missing),
+                         'executables_missing': list(executables)}}
+
+
+def test_doctor_exit_code_fails_only_on_broken_modules():
+    """Missing optional pieces are informational; a broken import is a defect."""
+    assert wb.doctor_exit_code(report_with()) == 0
+    assert wb.doctor_exit_code(report_with(missing=['numpy'])) == 0
+    assert wb.doctor_exit_code(report_with(executables=['xelatex'])) == 0
+    assert wb.doctor_exit_code(report_with(broken=['scipy'], missing=['numpy'])) == 1
+
+
+def test_doctor_strict_exit_code_fails_on_any_missing_piece():
+    assert wb.doctor_exit_code(report_with(), strict=True) == 0
+    assert wb.doctor_exit_code(report_with(missing=['numpy']), strict=True) == 1
+    assert wb.doctor_exit_code(report_with(executables=['xelatex']), strict=True) == 1
+
+
+def test_doctor_command_exit_code_follows_the_report(monkeypatch, capsys):
+    monkeypatch.setattr(wb.sys, 'argv', ['manage.py', 'doctor'])
+    monkeypatch.setattr(wb, 'probe_module', lambda name: {'status': 'OK', 'detail': None})
+    monkeypatch.setattr(wb.shutil, 'which', lambda name: 'found')
+    assert wb.main() == 0
+    assert json.loads(capsys.readouterr().out)['blocking']['modules_broken'] == []
+    monkeypatch.setattr(wb, 'probe_module',
+                        lambda name: {'status': 'BROKEN' if name == 'scipy' else 'OK', 'detail': 'probe failure'})
+    assert wb.main() == 1
+    assert json.loads(capsys.readouterr().out)['blocking']['modules_broken'] == ['scipy']
+
+
+def test_doctor_strict_flag_is_wired_to_the_exit_code(monkeypatch):
+    monkeypatch.setattr(wb.sys, 'argv', ['manage.py', 'doctor', '--strict'])
+    monkeypatch.setattr(wb, 'probe_module', lambda name: {'status': 'OK', 'detail': None})
+    monkeypatch.setattr(wb.shutil, 'which', lambda name: None)
+    assert wb.main() == 1

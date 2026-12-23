@@ -45,7 +45,7 @@
     "prior_defects_closed": 12,
     "remaining_note": "Current-turn skill registry may still display deprecated draft; AGENTS.md overrides it for this project."
   },
-  "updated_at": "2026-12-23T04:43:35.302827+00:00",
+  "updated_at": "2026-12-23T04:49:17.876004+00:00",
   "paper_editor": {
     "path": "skills/modeling-paper-editor/SKILL.md",
     "files": {
@@ -76,7 +76,7 @@
     "structure": "PASS",
     "broken_links": 0,
     "behavior_tests": {
-      "tests": 148,
+      "tests": 169,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -87,7 +87,7 @@
       "sha256": "9207f5e8a6c9051bbd644f3f6ddb4366eb1cadd74ede02174b2ae9cf8ff55044",
       "note": "Attachment preserves an existing review; read it for scope. Refresh does not perform a review."
     },
-    "evidence": "work/solution-upgrade/run-01/validation.json",
+    "evidence": "work/solution-upgrade/github-merge-01/validation.json",
     "scope": "Workbench upgrade only; no modeling, translation, rendered paper or submission verified"
   },
   "workbench_entry": {
@@ -107,13 +107,14 @@
     "root": "workbench",
     "files": {
       "experiments.py": "348a366f476c08a22f0b730c10be6f4f674698ed1f835ed40eb8c69e7891c5e3",
-      "manage.py": "56db4bdc2168723185c269acab6358800a73cc130e1a0af4969d816ec7d13cf6",
+      "manage.py": "b0f0146ecd8891d985ac173c00254787b4326358291070aff41619824e86e6b0",
       "profiles/cumcm-2026.json": "ebc421acf7cbb88c1d048cfbdbbd91e69d140688306d14f6dbac7be0205bcf79",
       "profiles/mcm-icm-2027.json": "b20403aa9821db43e00371a5343b457f16c718cee0e40b2265cbe87a1d36a03a",
       "profiles/practice.json": "0e07f3da6e56633278dcfb4743c4877fad5a66746130a1e33102968871e028f0",
       "pytest.ini": "5e3f9b04edd5879ed2fb0ee5bb0267cd182a8afc63ee0eef459d969b5ca730b1",
       "refresh.py": "f2d699582c36bce61392df372aa61d727d374b6e7981254e7f102c21b9417c83",
       "registry.json": "20088931f33172487ad6507e3b97dc2538c7d2cb3e9fc1c28c39e480eb94a995",
+      "requirements-optional.txt": "27fdd68d099d4fd4054ad9a0309fb5e7e61a2446b3bc1455e20b919409b3a47d",
       "rule-evidence/2026-11-23/comap-ai.pdf": "d6272d6aabeff5cccfcda0554277ed569db4e8f4d855e0dd24b8b2ecd9b32331",
       "rule-evidence/2026-11-23/comap-rules.html": "f85fe50293734d3553b1c4ad313d4932dbe716696675792a75fc3a18108ee8b6",
       "rule-evidence/2026-11-23/comap-submission.pdf": "60e559b16abadc448802debd18d9b341d6fa90b75530a8c84cc620c124ac4143",
@@ -122,14 +123,16 @@
       "rule-evidence/2026-11-23/cumcm-participation.html": "30184d8062ad4f6a7c3575fd7da89f99c78b9312e1fed58037a07982b6bfe4cd",
       "rule-evidence/2026-11-23/sources.json": "68c7e3106286ad6186853e7abce538e8584ea44cebe48be1b527703f99ce92a8",
       "solutions.py": "e0526cf651b2edef76ae2435961d77c8530608d559f3a13e5d6fdb502a457b9d",
-      "tests/test_cli_integration.py": "aa7433d018ac4a0c08f8502e732a27f8e05f8c65046541ff422dac6bf06bebe1",
+      "tests/test_cli_integration.py": "717bef8fe93c8c55a7ac85e6a63d7f1d91b2127ff7e69cd0aeae114f9c6e8559",
       "tests/test_experiments.py": "3b1dad7874d087204b8fbe1cd96ebde127272c085edbf3e0de754abb479a785f",
-      "tests/test_manage.py": "8ba313b340ce9a804986ce9872d148403cfd5ea76afbc7ac7ce2e908f53ea6c0",
+      "tests/test_linkcheck.py": "9102d824b9085b211579ee68ff7fe0efcbf850fad90ab9ce5b6e1eadc910af06",
+      "tests/test_manage.py": "96ad6e417d3c08d9c263e8daa160ff39ad4dcbab41efe8050200c84abcb00125",
+      "tests/test_plot_style.py": "261d6770993d8686e556909777823f0335755a13b042b951b695efea847a8314",
       "tests/test_preflight_pdf.py": "cac6461e3c665e46ca47d120950ab6228658f75072c0ca682d205bd4d670562f",
       "tests/test_solutions.py": "795b1991f95b92b1c7817a5a26b9b74b42fcc06911a38b2a8b6fd8159586539d",
       "tests/test_verification_evidence.py": "012cce85dd4c43196dd6117f1a998fa0499540515a57b0cb21bb61397812389c",
       "verify.py": "24c71f8ac850eb59e06d2309949d297ced36cf5d52620a9ec4df4f6bac84c2c0",
-      "使用指南.md": "18b90ae53f28f3a405d230d74550eedc478f1d98cb8e8264b9626d0f60ded440"
+      "使用指南.md": "a34d8ee30e45f02ce3ec74b5e5fce4624dd0a031de66434f717403bdc02d9d4b"
     },
     "registry": "workbench/registry.json"
   },
