@@ -29,6 +29,8 @@ Read [bilingual-evidence.md](references/bilingual-evidence.md) before translatin
 
 ## Production and review routing
 
+For bounded integer linear plans or paired sample-level predictions, use [solution-check](references/solution-check.md) to recompute feasibility, objective or held-out errors and optionally check selected manuscript values. Build the model from the original requirements. Distinguish a successful check from a better solution and from proven optimality. Keep source versions and unresolved assumptions with the result.
+
 When learning a creator's modeling tutorials or evaluating their recommended tools, read [creator-learning.md](references/creator-learning.md). Track actual content coverage and repository identity before transferring useful methods into existing roles. For authorized measurable tuning, its experiment contract keeps baseline, evaluator, validation split and failed trials traceable.
 
 For existing experiment outputs, read [experiment-evidence.md](references/experiment-evidence.md) and use `experiment-check <id> --contract <project-relative-json> [--report-language zh|en]`. It compares frozen versions, paired repetitions, units and declared constraints without running code or changing files. Retaining a provided candidate never certifies independent execution, leakage absence, mathematical correctness or submission readiness.

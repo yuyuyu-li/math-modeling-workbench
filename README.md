@@ -11,6 +11,8 @@
 
 建模与求解沿用统一的 [模型验证协议](.agents/skills/math-modeling/references/模型验证协议.md)，针对优化、预测、机理仿真和综合评价选择检验方法。模型和图表按任务需要组织，论文关键结论回到实际结果与验证范围。
 
+用 [`solution-check` 复算结果并核对论文](skills/modeling-workbench/references/solution-check.md)。两个可运行示例分别展示如何找到比候选方案更优的整数解，以及如何从逐样本预测复算 MAE、RMSE 并定位稿件中的数字或单位错误。
+
 ## 目录
 
 | 路径 | 内容 |

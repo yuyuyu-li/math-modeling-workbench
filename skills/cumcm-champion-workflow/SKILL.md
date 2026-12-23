@@ -83,6 +83,8 @@ Formal-paper work first enters `skills/modeling-paper-editor/SKILL.md`; the edit
 
 For model design, numerical verification and result interpretation, read the relevant branch of the shared [model validation protocol](../../.agents/skills/math-modeling/references/模型验证协议.md). Pass its applicable checks to the modeling, programming and writing roles within their existing artifacts.
 
+When bounded integer linear plans or sample-level predictions and a baseline are available, apply the [numerical and manuscript checks](../modeling-workbench/references/solution-check.md) before promoting claims. Inspect counterexamples, coverage and unresolved limitations. This does not replace domain validation.
+
 For `full` mode, read [workflow.md](references/workflow.md) and execute its phases in dependency order. Before accepting any result or manuscript, read [quality-gates.md](references/quality-gates.md).
 
 Core sequence:

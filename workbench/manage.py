@@ -470,6 +470,10 @@ def main():
     experiment.add_argument('id')
     experiment.add_argument('--contract',required=True,help='Existing project-relative experiment JSON')
     experiment.add_argument('--report-language',choices=LANGS)
+    solution = sub.add_parser('solution-check', help='Recompute integer plans or held-out predictions and check selected paper values')
+    solution.add_argument('id')
+    solution.add_argument('--contract', required=True, help='Project-relative JSON model and evidence paths')
+    solution.add_argument('--report-language', choices=LANGS)
     args = parser.parse_args()
     root = args.workspace.resolve()
     try:
@@ -485,10 +489,15 @@ def main():
             result = register_result(root,args.id,args.result_id,args.source,args.key,args.unit,args.scope,args.replace)
         elif args.command == 'bind-translation':
             result = bind_translation(root,args.id,args.target,args.target_language,args.result_id,args.refresh)
-        elif args.command == 'experiment-check':
-            from experiments import check_experiments
+        elif args.command in ('experiment-check', 'solution-check'):
             base,conf=find_project(root,args.id)
-            result=check_experiments(base,args.contract,args.report_language or conf['languages']['working'])
+            language = args.report_language or conf['languages']['working']
+            if args.command == 'solution-check':
+                from solutions import check_solution
+                result = check_solution(base, args.contract, conf, language)
+            else:
+                from experiments import check_experiments
+                result = check_experiments(base, args.contract, language)
             result['project']={'id':args.id,'contest':conf['contest'],'languages':conf['languages']}
         else:
             if bool(args.id) == args.all:
@@ -502,7 +511,7 @@ def main():
                 write_json(output, {'scope': 'LIMITED_CONFIG_CHECK', 'projects': result})
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 1 if ((isinstance(result, list) and any(x.get('config_status') == 'FAIL' for x in result))
-                     or (args.command=='experiment-check' and result['status']=='FAIL')) else 0
+                     or (args.command in ('experiment-check','solution-check') and result['status']=='FAIL')) else 0
     except (ValueError, OSError, KeyError, TypeError, InvalidOperation, IndexError) as exc:
         print(json.dumps({'error': str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
