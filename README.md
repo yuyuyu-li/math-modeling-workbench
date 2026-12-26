@@ -17,6 +17,8 @@
 
 [单车巡回示例](skills/modeling-workbench/references/tour.md)演示如何从站点成本矩阵生成路线，核对已有方案的漏点与返程，并判断能否将结果写为最短距离。
 
+[滚动预测示例](skills/modeling-workbench/references/forecast.md)用一条销量序列演示如何比较移动平均、指数平滑、趋势回归与灰色预测，检验模型在新数据上能否胜过基线。
+
 ## 目录
 
 | 路径 | 内容 |

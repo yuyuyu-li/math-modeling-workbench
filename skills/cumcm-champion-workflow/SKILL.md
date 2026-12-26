@@ -83,6 +83,8 @@ Formal-paper work first enters `skills/modeling-paper-editor/SKILL.md`; the edit
 
 For model design, numerical verification and result interpretation, read the relevant branch of the shared [model validation protocol](../../.agents/skills/math-modeling/references/模型验证协议.md). Pass its applicable checks to the modeling, programming and writing roles within their existing artifacts.
 
+When forecasting a regular univariate series, [check observation timing and run rolling validation](../modeling-workbench/references/forecast.md). Set the decision horizon before fitting. Preserve poor holdout results and treat any later tuning as requiring a new test period.
+
 For single closed tours, [check the route assumptions](../modeling-workbench/references/tour.md) before solving. Report visit coverage, return cost, baseline and optimality evidence. Keep time windows, multiple vehicles and capacity constraints in their own models.
 
 When bounded integer linear plans or sample-level predictions and a baseline are available, apply the [numerical and manuscript checks](../modeling-workbench/references/solution-check.md) before promoting claims. Inspect counterexamples, coverage and unresolved limitations. This does not replace domain validation.

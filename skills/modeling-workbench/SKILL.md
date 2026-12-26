@@ -29,6 +29,8 @@ Read [bilingual-evidence.md](references/bilingual-evidence.md) before translatin
 
 ## Production and review routing
 
+For a single regular series with observations available at each period end, use [rolling forecast comparisons](references/forecast.md) with `solution-check` and `kind=forecast`. Fix horizon and season from the task. Separate validation selection, terminal holdout and future forecasts. Retain baseline losses and warnings, including deterioration.
+
 For a single closed tour visiting every stop once, read [tour planning](references/tour.md) and use `solution-check` with `kind=tour`. Check that fixed costs and unconstrained visits fit the task. Keep candidate, best feasible route, bound and proof distinct.
 
 For bounded integer linear plans or paired sample-level predictions, use [solution-check](references/solution-check.md) to recompute feasibility, objective or held-out errors and optionally check selected manuscript values. Build the model from the original requirements. Distinguish a successful check from a better solution and from proven optimality. Keep source versions and unresolved assumptions with the result.

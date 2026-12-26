@@ -226,6 +226,9 @@ def summary(kind, details, values, unit, language):
     if kind == 'tour':
         from tours import describe
         return describe(details, values, unit, language)
+    if kind == 'forecast':
+        from forecasting import describe
+        return describe(details, values, unit, language)
     if kind == 'prediction':
         n = details['test_count']
         a, b = values['candidate_mae'], values['baseline_mae']
@@ -281,17 +284,24 @@ def check_solution(root, relative, conf, language='zh'):
         fields(spec, common + ['candidate', 'baseline', 'truth', 'train_ids'], ['time_index', 'claims'])
     elif kind == 'tour':
         fields(spec, common + ['start', 'costs'], ['candidate', 'claims'])
+    elif kind == 'forecast':
+        fields(spec, common + ['series', 'horizon', 'validation_blocks'], ['windows', 'season', 'claims'])
     else:
-        raise ValueError('Expected integer_linear, prediction or tour')
+        raise ValueError('Expected integer_linear, prediction, forecast or tour')
     unit = text(spec['unit'], 'unit')
     if unit != unit.strip() or not unit.isprintable():
         raise ValueError('Use a printable unit without surrounding spaces')
-    if kind != 'tour':
+    if kind in ('prediction', 'integer_linear'):
         candidate = vector(load(spec['candidate']), 'candidate')
         baseline = vector(load(spec['baseline']), 'baseline')
     issues = []
     metrics = {}
-    if kind == 'tour':
+    if kind == 'forecast':
+        from forecasting import solve
+        details = solve(spec, load, issues, metrics)
+        scope = ('单条等间隔序列，假定各期数值当期可见。末段只检验一次。全量重拟合的未来值尚未验证。',
+                 'One regular series with immediate observations. One terminal holdout. Future refit predictions are unverified.')
+    elif kind == 'tour':
         from tours import solve
         details = solve(spec, load, issues, metrics)
         scope = ('仅适用于单条闭合路线、各点恰访一次、固定有向或对称成本。未建模容量或时间窗。',
@@ -314,7 +324,8 @@ def check_solution(root, relative, conf, language='zh'):
     for path, version in versions.items():
         if digest(path) != version:
             raise ValueError('Source changed during check: ' + str(path.relative_to(root)))
-    gain = metrics.get('mae_gain' if kind == 'prediction' else 'gain')
+    error_based = kind in ('prediction', 'forecast')
+    gain = metrics.get('mae_gain' if error_based else 'gain')
     comparison = 'UNAVAILABLE'
     if gain is not None:
         comparison = 'BETTER' if gain > 0 else 'WORSE' if gain < 0 else 'TIED'
@@ -322,7 +333,7 @@ def check_solution(root, relative, conf, language='zh'):
     return {
         'status': 'FAIL' if issues else 'CHECKS_PASS', 'kind': kind, 'unit': unit,
         'scope': scope[language == 'en'], 'details': details,
-        'comparison_metric': 'mae' if kind == 'prediction' else 'objective',
+        'comparison_metric': 'mae' if error_based else 'objective',
         'comparison': comparison, 'metrics': values,
         'summary': None if issues else summary(kind, details, values, unit, language),
         'paper': {'status': ('NOT_REQUESTED' if 'claims' not in spec else
