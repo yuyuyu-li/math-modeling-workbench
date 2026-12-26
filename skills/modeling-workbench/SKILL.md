@@ -29,6 +29,8 @@ Read [bilingual-evidence.md](references/bilingual-evidence.md) before translatin
 
 ## Production and review routing
 
+For a single closed tour visiting every stop once, read [tour planning](references/tour.md) and use `solution-check` with `kind=tour`. Check that fixed costs and unconstrained visits fit the task. Keep candidate, best feasible route, bound and proof distinct.
+
 For bounded integer linear plans or paired sample-level predictions, use [solution-check](references/solution-check.md) to recompute feasibility, objective or held-out errors and optionally check selected manuscript values. Build the model from the original requirements. Distinguish a successful check from a better solution and from proven optimality. Keep source versions and unresolved assumptions with the result.
 
 When learning a creator's modeling tutorials or evaluating their recommended tools, read [creator-learning.md](references/creator-learning.md). Track actual content coverage and repository identity before transferring useful methods into existing roles. For authorized measurable tuning, its experiment contract keeps baseline, evaluator, validation split and failed trials traceable.

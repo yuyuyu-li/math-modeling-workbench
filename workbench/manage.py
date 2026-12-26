@@ -585,7 +585,7 @@ def main():
     experiment.add_argument('id')
     experiment.add_argument('--contract',required=True,help='Existing project-relative experiment JSON')
     experiment.add_argument('--report-language',choices=LANGS)
-    solution = sub.add_parser('solution-check', help='Recompute integer plans or held-out predictions and check selected paper values')
+    solution = sub.add_parser('solution-check', help='Solve closed tours, recompute integer plans or predictions, and check paper values')
     solution.add_argument('id')
     solution.add_argument('--contract', required=True, help='Project-relative JSON model and evidence paths')
     solution.add_argument('--report-language', choices=LANGS)

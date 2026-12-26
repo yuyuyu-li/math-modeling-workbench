@@ -1,4 +1,4 @@
-"""Read-only numerical checks on project artifacts, independent of the producer's code."""
+"""Read-only numerical checks and closed tour optimization on project artifacts."""
 from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
@@ -223,6 +223,9 @@ def check_claims(claims, conf, read, render, metrics, unit, issues):
 
 def summary(kind, details, values, unit, language):
     """Describe only checked evidence. Do not imply a rounded tie or a generalization result."""
+    if kind == 'tour':
+        from tours import describe
+        return describe(details, values, unit, language)
     if kind == 'prediction':
         n = details['test_count']
         a, b = values['candidate_mae'], values['baseline_mae']
@@ -268,24 +271,32 @@ def check_solution(root, relative, conf, language='zh'):
                           parse_constant=number, object_pairs_hook=unique_object)
 
     spec = load(relative)
-    common = ['schema_version', 'kind', 'unit', 'candidate', 'baseline']
+    common = ['schema_version', 'kind', 'unit']
     if not isinstance(spec, dict) or integer(spec.get('schema_version'), 'schema_version') != 1:
         raise ValueError('Expected solution schema version 1')
     kind = spec.get('kind')
     if kind == 'integer_linear':
-        fields(spec, common + ['bounds', 'objective', 'constraints', 'direction'], ['claims'])
+        fields(spec, common + ['candidate', 'baseline', 'bounds', 'objective', 'constraints', 'direction'], ['claims'])
     elif kind == 'prediction':
-        fields(spec, common + ['truth', 'train_ids'], ['time_index', 'claims'])
+        fields(spec, common + ['candidate', 'baseline', 'truth', 'train_ids'], ['time_index', 'claims'])
+    elif kind == 'tour':
+        fields(spec, common + ['start', 'costs'], ['candidate', 'claims'])
     else:
-        raise ValueError('Expected integer_linear or prediction')
+        raise ValueError('Expected integer_linear, prediction or tour')
     unit = text(spec['unit'], 'unit')
     if unit != unit.strip() or not unit.isprintable():
         raise ValueError('Use a printable unit without surrounding spaces')
-    candidate = vector(load(spec['candidate']), 'candidate')
-    baseline = vector(load(spec['baseline']), 'baseline')
+    if kind != 'tour':
+        candidate = vector(load(spec['candidate']), 'candidate')
+        baseline = vector(load(spec['baseline']), 'baseline')
     issues = []
     metrics = {}
-    if kind == 'integer_linear':
+    if kind == 'tour':
+        from tours import solve
+        details = solve(spec, load, issues, metrics)
+        scope = ('仅适用于单条闭合路线、各点恰访一次、固定有向或对称成本。未建模容量或时间窗。',
+                 'One closed tour with fixed directed or symmetric costs. No capacity or time-window constraints.')
+    elif kind == 'integer_linear':
         details = optimization(spec, candidate, baseline, issues, metrics)
         scope = ('仅核对声明的整数模型和输入。最优性仅在完成穷举的模型范围内成立。',
                  'Checks the declared integer model only. Optimality requires completed enumeration within these bounds.')
@@ -303,7 +314,7 @@ def check_solution(root, relative, conf, language='zh'):
     for path, version in versions.items():
         if digest(path) != version:
             raise ValueError('Source changed during check: ' + str(path.relative_to(root)))
-    gain = metrics.get('gain' if kind == 'integer_linear' else 'mae_gain')
+    gain = metrics.get('mae_gain' if kind == 'prediction' else 'gain')
     comparison = 'UNAVAILABLE'
     if gain is not None:
         comparison = 'BETTER' if gain > 0 else 'WORSE' if gain < 0 else 'TIED'
@@ -311,7 +322,7 @@ def check_solution(root, relative, conf, language='zh'):
     return {
         'status': 'FAIL' if issues else 'CHECKS_PASS', 'kind': kind, 'unit': unit,
         'scope': scope[language == 'en'], 'details': details,
-        'comparison_metric': 'objective' if kind == 'integer_linear' else 'mae',
+        'comparison_metric': 'mae' if kind == 'prediction' else 'objective',
         'comparison': comparison, 'metrics': values,
         'summary': None if issues else summary(kind, details, values, unit, language),
         'paper': {'status': ('NOT_REQUESTED' if 'claims' not in spec else

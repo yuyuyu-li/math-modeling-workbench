@@ -5,7 +5,7 @@
     "name": "cumcm-champion-workflow",
     "path": "skills/cumcm-champion-workflow/SKILL.md",
     "activation": "AGENTS.md project instruction",
-    "tree_sha256": "d8c3741bf976f5c8fd3a90c2b3b18cd5b84c5881e17892abae5218e0b0e10532",
+    "tree_sha256": "8a9350bd9ebd3d1200189d51f7ced174e76dc8d4c84ec23bd0b7f0abfabd6f12",
     "files": {
       "agents/openai.yaml": "f0c6b6e0294065d91a9ac3591cd11197ef68f21b126d1ef63183c2007507e723",
       "references/audit-routing.md": "d50a3ec6efc40976496e25d46a2a4a8e9d06c0031e755ae329f532526120a752",
@@ -14,7 +14,7 @@
       "references/quality-gates.md": "204571f623e33d57415c7a78e10347427814b4201abb1ee5503c6ec9078e9a11",
       "references/recovery-and-time.md": "508001c48716458df5a212ded1189bee22c3b1d5029947bf6edf3bc4c69e5659",
       "references/workflow.md": "803680fd7676b524374b9766de3be1584230f372ef0cda92b4407ad1064b758d",
-      "SKILL.md": "244802fdfd0ed91c55834b44ff03e87ec4ca8b402aff2a0a8138195c438ae44e"
+      "SKILL.md": "4eaeedc752a70a125d4263d38f1a70f30e0e123822575db5b215dea3bfffba80"
     }
   },
   "deprecated_controller": {
@@ -45,7 +45,7 @@
     "prior_defects_closed": 12,
     "remaining_note": "Current-turn skill registry may still display deprecated draft; AGENTS.md overrides it for this project."
   },
-  "updated_at": "2026-12-23T04:49:17.876004+00:00",
+  "updated_at": "2026-12-26T00:59:52.664811+00:00",
   "paper_editor": {
     "path": "skills/modeling-paper-editor/SKILL.md",
     "files": {
@@ -53,7 +53,7 @@
       "references/审稿与整合.md": "2ade0a0f850f4476ae5b443ca51fd4f0f4069ed41c6dab3c03e652317e126456",
       "references/工程仿真与设计验收.md": "c4c2743ac47821b2a8ad693f525e0a8edbb7601d337be104995e80109afb294d",
       "references/论证与表达.md": "dcce0306c4b09ef7befd86833ada8e5dc2813f73f359a02de0c1644634e8267e",
-      "SKILL.md": "dcd982ae4fbeffa566398d7ccedd053dec30f6cbd7f247e457eeb0e666a3a27c"
+      "SKILL.md": "e335e6e91eae7c9c141dd1928116be03ac200f2f2a7962f08af93114d5561297"
     }
   },
   "contest_profiles": {
@@ -76,18 +76,18 @@
     "structure": "PASS",
     "broken_links": 0,
     "behavior_tests": {
-      "tests": 169,
+      "tests": 200,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "independent_review": {
       "status": "RECORD_ATTACHED",
-      "path": "work/solution-upgrade/forward/review.md",
-      "sha256": "9207f5e8a6c9051bbd644f3f6ddb4366eb1cadd74ede02174b2ae9cf8ff55044",
+      "path": "work/mathmodel-routing/trial/review.md",
+      "sha256": "3bf861ebe1b960e1302df83e481f16252e9b9a39a404b4fbe0a8b4ec10de2dfc",
       "note": "Attachment preserves an existing review; read it for scope. Refresh does not perform a review."
     },
-    "evidence": "work/solution-upgrade/github-merge-01/validation.json",
+    "evidence": "work/mathmodel-routing/check-01/validation.json",
     "scope": "Workbench upgrade only; no modeling, translation, rendered paper or submission verified"
   },
   "workbench_entry": {
@@ -99,15 +99,16 @@
       "references/contest-and-language.md": "980604ebd67b03fc5bdb3c8aa0ffd1156ec50cdc09060ce82287947a3564fff2",
       "references/creator-learning.md": "093105a3c8a4f131584200eb92a594acae6607dc271bdf768b4106a632bc0a4b",
       "references/experiment-evidence.md": "85e91e42e6587329d220e1f339fa5c599905ba3e0b55ebe0eea5d7afb825d042",
-      "references/solution-check.md": "f8d126624694afc6ded13b039c9a1b373d56f2b0a4264476297dca335f4b3c77",
-      "SKILL.md": "bc5f98a5f3884c173b2872ff14a828fdb9ee4c3f6a029510a47b5bf60ee5cc43"
+      "references/solution-check.md": "fbabd9a91f7be19f740c252d488ec2a4037454069ef6c630f0f3e88204ccc42e",
+      "references/tour.md": "59a3f829a29530d766501fca461436d6a818d3435e5c487bb31243c1afd4452c",
+      "SKILL.md": "e163713a43e30b3071fddb8a0e8d2d4bef839b8e6a724b9c17e4522edcb55df1"
     }
   },
   "workbench": {
     "root": "workbench",
     "files": {
       "experiments.py": "348a366f476c08a22f0b730c10be6f4f674698ed1f835ed40eb8c69e7891c5e3",
-      "manage.py": "b0f0146ecd8891d985ac173c00254787b4326358291070aff41619824e86e6b0",
+      "manage.py": "d8adac7b6827ceb0ee5ed5d97c9f604884a17a95967080f4a105f03e588fea51",
       "profiles/cumcm-2026.json": "ebc421acf7cbb88c1d048cfbdbbd91e69d140688306d14f6dbac7be0205bcf79",
       "profiles/mcm-icm-2027.json": "b20403aa9821db43e00371a5343b457f16c718cee0e40b2265cbe87a1d36a03a",
       "profiles/practice.json": "0e07f3da6e56633278dcfb4743c4877fad5a66746130a1e33102968871e028f0",
@@ -122,7 +123,7 @@
       "rule-evidence/2026-11-23/cumcm-format.html": "2aa27a6c74ddc0385c924f29fac1d91ab1511f15a01042cdc2ee8a6d49293e8a",
       "rule-evidence/2026-11-23/cumcm-participation.html": "30184d8062ad4f6a7c3575fd7da89f99c78b9312e1fed58037a07982b6bfe4cd",
       "rule-evidence/2026-11-23/sources.json": "68c7e3106286ad6186853e7abce538e8584ea44cebe48be1b527703f99ce92a8",
-      "solutions.py": "e0526cf651b2edef76ae2435961d77c8530608d559f3a13e5d6fdb502a457b9d",
+      "solutions.py": "627db953b12a04ae57abbca3de49b80b430cc676e4ed66117ceaaa6de79e804e",
       "tests/test_cli_integration.py": "717bef8fe93c8c55a7ac85e6a63d7f1d91b2127ff7e69cd0aeae114f9c6e8559",
       "tests/test_experiments.py": "3b1dad7874d087204b8fbe1cd96ebde127272c085edbf3e0de754abb479a785f",
       "tests/test_linkcheck.py": "9102d824b9085b211579ee68ff7fe0efcbf850fad90ab9ce5b6e1eadc910af06",
@@ -130,9 +131,11 @@
       "tests/test_plot_style.py": "261d6770993d8686e556909777823f0335755a13b042b951b695efea847a8314",
       "tests/test_preflight_pdf.py": "cac6461e3c665e46ca47d120950ab6228658f75072c0ca682d205bd4d670562f",
       "tests/test_solutions.py": "795b1991f95b92b1c7817a5a26b9b74b42fcc06911a38b2a8b6fd8159586539d",
+      "tests/test_tours.py": "42570bae86692bffa1af27f2a0e65c0c1d465e182d3ba05ba376dfeaf45540e6",
       "tests/test_verification_evidence.py": "012cce85dd4c43196dd6117f1a998fa0499540515a57b0cb21bb61397812389c",
+      "tours.py": "51777b61893d5041fee5bc9bf9cf50ce7c97e5d511826b996a757ba2d34485f7",
       "verify.py": "24c71f8ac850eb59e06d2309949d297ced36cf5d52620a9ec4df4f6bac84c2c0",
-      "使用指南.md": "a34d8ee30e45f02ce3ec74b5e5fce4624dd0a031de66434f717403bdc02d9d4b"
+      "使用指南.md": "62100c1d5faacfcc5bae674183af8ad93ebfbc744933cd4e55d2294df5711981"
     },
     "registry": "workbench/registry.json"
   },

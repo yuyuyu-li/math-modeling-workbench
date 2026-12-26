@@ -15,6 +15,8 @@
 
 用 [`solution-check` 复算结果并核对论文](skills/modeling-workbench/references/solution-check.md)。两个可运行示例分别展示如何找到比候选方案更优的整数解，以及如何从逐样本预测复算 MAE、RMSE 并定位稿件中的数字或单位错误。
 
+[单车巡回示例](skills/modeling-workbench/references/tour.md)演示如何从站点成本矩阵生成路线，核对已有方案的漏点与返程，并判断能否将结果写为最短距离。
+
 ## 目录
 
 | 路径 | 内容 |
