@@ -17,6 +17,11 @@ def tracked_files(root):
     paths = list((root/'workbench').glob('*.py'))
     paths += [p for p in (root/'workbench/tests').rglob('*') if p.is_file()
               and not {'__pycache__','.pytest_cache'}.intersection(p.parts)]
+    paths += [p for p in (root/'workbench/examples').rglob('*') if p.is_file()
+              and not {'__pycache__','.pytest_cache'}.intersection(p.parts)]
+    for name in ['workbench/requirements-optional.txt', '.github/workflows/ci.yml']:
+        if (root/name).is_file():
+            paths.append(root/name)
     paths += list((root/'workbench/profiles').rglob('*.json'))
     for directory in [root/'skills', root/'.agents/skills/math-modeling']:
         paths += [p for p in directory.rglob('*') if p.is_file()

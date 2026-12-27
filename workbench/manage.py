@@ -5,6 +5,8 @@ from decimal import Decimal, InvalidOperation
 import hashlib
 import importlib.util
 import json
+import os
+import tempfile
 from pathlib import Path
 import re
 import shutil
@@ -13,7 +15,7 @@ import xml.etree.ElementTree as ET
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 LANGS = ('zh', 'en')
-EXCLUDED = {'.git', '.agents', '.codex', '__pycache__', '.pytest_cache', 'node_modules'}
+EXCLUDED = {'.git', '.agents', '.codex', '__pycache__', '.pytest_cache', 'node_modules', '.venv'}
 
 
 def read_json(path):
@@ -23,7 +25,19 @@ def read_json(path):
 def write_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    # Serialize before touching the previous registration. A killed writer can
+    # leave a temporary file but never a partially written state.json.
+    data = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n'
+    f = tempfile.NamedTemporaryFile('w', encoding='utf-8', newline='\n', dir=path.parent,
+                                    prefix='.workbench-', suffix='.tmp', delete=False)
+    try:
+        with f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(f.name, path)
+    finally:
+        Path(f.name).unlink(missing_ok=True)
 
 
 def digest(path):
@@ -101,6 +115,8 @@ def new_config(project_id, contest, year, work_lang, submit_lang, mode):
 def init_project(root, project_id, contest, year, work_lang='zh', submit_lang=None, mode='prepare'):
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', project_id):
         raise ValueError('Project ID must use lowercase ASCII letters, digits and hyphens (1–64 chars).')
+    if re.fullmatch(r'(?:con|prn|aux|nul|com[1-9]|lpt[1-9])', project_id):
+        raise ValueError('Reserved Windows device name. Use a portable project ID such as practice-1.')
     prof = profile(root, contest, year)
     submit_lang = submit_lang or prof['default_submission_language']
     if work_lang not in LANGS or submit_lang not in LANGS:
@@ -112,7 +128,8 @@ def init_project(root, project_id, contest, year, work_lang='zh', submit_lang=No
     if dest.exists() or any(x['id'] == project_id for x in registry['projects']):
         raise ValueError('Project already exists; initialization never overwrites existing work.')
     conf = new_config(project_id, contest, year, work_lang, submit_lang, mode)
-    # All validation precedes creation. No external process or user code is executed.
+    # Claim the directory exclusively before writing any files.
+    dest.mkdir(parents=True, exist_ok=False)
     for relative in ['inputs/raw', 'src', 'results', 'figures/zh', 'figures/en', 'paper/zh', 'paper/en',
                      'references', 'workflow_control', 'submission']:
         (dest / relative).mkdir(parents=True, exist_ok=True)
@@ -398,6 +415,10 @@ def doctor():
     return {'python': sys.version.split()[0], 'executable_path': sys.executable,
             'modules': {name: item['status'] == 'OK' for name, item in details.items()},
             'module_details': details,
+            'repair': {'optional_packages': [sys.executable, '-m', 'pip', 'install', '-r',
+                                             str(DEFAULT_ROOT / 'workbench/requirements-optional.txt')],
+                       'broken_imports': 'Inspect module_details and run python -m pip check in this interpreter.',
+                       'documents': 'Install external tools separately. Export a real document and inspect each page.'},
             'executables': executables,
             'blocking': {'modules_missing': [n for n, i in details.items() if i['status'] == 'MISSING'],
                          'modules_broken': [n for n, i in details.items() if i['status'] == 'BROKEN'],
@@ -421,11 +442,11 @@ def doctor_exit_code(report, strict=False):
     return 0
 
 
-LINK_ROOTS = ('README.md', 'AGENTS.md', '使用指南.md', 'workbench')
+LINK_ROOTS = ('README.md', 'AGENTS.md', '使用指南.md', 'workbench', 'skills')
 LOCAL_ONLY = ('work/', 'projects/', 'workbench/registry.json', 'workbench/rule-evidence/')
 LINK_PATTERN = re.compile(r'!?\[[^\]]*\]\(([^)\s]+)\)')
 SKIP_SCHEMES = ('http://', 'https://', 'mailto:', 'tel:', 'data:', 'file:')
-LINK_SKIP_DIRS = {'__pycache__', '.pytest_cache', '.git', 'node_modules'}
+LINK_SKIP_DIRS = {'__pycache__', '.pytest_cache', '.git', 'node_modules', '.venv'}
 
 
 def _markdown_files(root, relative):
@@ -434,7 +455,9 @@ def _markdown_files(root, relative):
         return [path] if path.suffix.lower() == '.md' else []
     if not path.is_dir():
         raise ValueError(f'No such document or directory: {relative}')
-    return [p for p in path.rglob('*.md') if not LINK_SKIP_DIRS.intersection(p.parts)]
+    return [p for p in path.rglob('*.md') if not LINK_SKIP_DIRS.intersection(p.parts)
+            and p.resolve().is_relative_to(Path(root).resolve())
+            and not p.relative_to(Path(root).resolve()).as_posix().startswith(LOCAL_ONLY)]
 
 
 def linkcheck(root, paths=None):
@@ -462,7 +485,7 @@ def linkcheck(root, paths=None):
                 continue  # Notation such as x-x_0 is not a path.
             checked += 1
             resolved = (doc.parent / target).resolve()
-            if resolved.exists():
+            if resolved.is_relative_to(root) and resolved.exists():
                 continue
             if resolved.is_relative_to(root):
                 relative = resolved.relative_to(root).as_posix()
@@ -555,7 +578,7 @@ def main():
     sub.add_parser('list')
     link_cmd = sub.add_parser('linkcheck')
     link_cmd.add_argument('--path', action='append', default=[],
-                          help='Document or directory to check; repeatable. Defaults to the entry documents and workbench/.')
+                          help='Document or directory to check; repeatable. Defaults to the entry documents, skills/ and workbench/.')
     init = sub.add_parser('init')
     init.add_argument('id')
     init.add_argument('--contest', choices=['cumcm', 'mcm-icm', 'practice'], required=True)

@@ -15,3 +15,9 @@
 | P1 维护 | 旧流程草案与现总控重复。四个主技能未纳入默认链接检查。refresh 误收本机 registry 和规则副本哈希，verify 漏示例 | 保留旧草案但不路由。只维护一套总控，校验四入口、排除私有路径、双平台 CI |
 
 下一步先修复入口和验证边界，再并行验证模型与 PDF，最后贯通练习并检查远端。当前无真实参赛项目、报名或提交验证。
+
+## B · 工作区安全与验证范围
+
+上个远端检查点 `f5ece94`。JSON 先序列化再同目录原子替换，拒绝 Windows 设备名，忽略虚拟环境。默认链接检查覆盖四个共享技能，历史本地引用单列。verify 绑定示例、可选依赖清单与 CI，refresh 不再发布本机登记和规则存档哈希。
+
+`python -m pytest workbench/tests/test_manage.py workbench/tests/test_linkcheck.py workbench/tests/test_verification_evidence.py workbench/tests/test_cli_integration.py -q` 在 Linux 通过 100 项，含替换失败、中文路径与项目保护。下一步接入求解及交付。仍须在 Windows 重跑，原子写入不支持多进程并发修改同一本账。

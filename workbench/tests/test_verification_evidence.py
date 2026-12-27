@@ -72,6 +72,7 @@ def test_running_record_is_incomplete_not_failed(tmp_path):
 @pytest.mark.parametrize('relative',[
     'workbench/tests/nested/sample_test.py','workbench/tests/conftest.py',
     'pytest.ini','workbench/tests/fixtures/numbers.json',
+    'workbench/examples/trial.json', 'workbench/requirements-optional.txt', '.github/workflows/ci.yml',
     'skills/cumcm-champion-workflow/SKILL.md',
     '.agents/skills/math-modeling/references/模型验证协议.md'])
 def test_new_collected_or_fixture_file_invalidates_old_run(tmp_path,relative):

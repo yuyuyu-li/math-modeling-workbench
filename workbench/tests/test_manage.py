@@ -419,3 +419,25 @@ def test_doctor_strict_flag_is_wired_to_the_exit_code(monkeypatch):
     monkeypatch.setattr(wb, 'probe_module', lambda name: {'status': 'OK', 'detail': None})
     monkeypatch.setattr(wb.shutil, 'which', lambda name: None)
     assert wb.main() == 1
+
+
+@pytest.mark.parametrize('name', ['con', 'nul', 'com1', 'lpt9', 'aux', 'prn'])
+def test_windows_reserved_name_does_not_create_project(workspace, name):
+    with pytest.raises(ValueError, match='Windows'):
+        wb.init_project(workspace, name, 'practice', 2027)
+    assert not (workspace/'projects').exists()
+
+
+def test_failed_replace_preserves_previous_registry(workspace, monkeypatch):
+    path = workspace/'workbench/registry.json'
+    wb.write_json(path, {'projects': []})
+    old = path.read_bytes()
+
+    def fail(*args):
+        raise PermissionError('locked by another program')
+
+    monkeypatch.setattr(wb.os, 'replace', fail)
+    with pytest.raises(PermissionError):
+        wb.write_json(path, {'projects': ['new']})
+    assert path.read_bytes() == old
+    assert not list(path.parent.glob('.workbench-*.tmp'))
