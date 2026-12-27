@@ -27,3 +27,9 @@
 上个远端检查点 `4bb3c85`。按[配对仿真](../skills/modeling-workbench/references/scenarios.md)从管理入口运行自建数据。种子 2027，20,000 次，订 100 与 120 件的期望损失分别为 41 和 31 USD。解析节省 10，模拟 9.605，95% 同时区间约 [8.454, 10.756] USD。成本权重变化会使最优选择从 140 切换到 120。区间仅衡量抽样误差。
 
 `python -m pytest workbench/tests/test_scenarios.py workbench/tests/test_cli_integration.py -q` 通过 32 项，含逐次重放和 CLI 拒绝重复键。下一步加入运筹证据和论文实物，保留真实数据外推限制。
+
+## D · 美赛真实 PDF 检查
+
+上个远端检查点 `42e85d2`。2026-12-27 重新核对[规则与来源](../skills/mcm-icm-preparation/references/official-rules.md)。`pdf-check <id> --ai-tool <工具名>` 直接解析项目指定 PDF，报告 SHA-256、计页、摘要和文献定位、AI 附录分界、工具名出现页及人工审阅清单。错误年份拒绝运行，国赛保留原届次。
+
+`python -m pytest workbench/tests/test_preflight_pdf.py workbench/tests/test_cli_integration.py -q` 通过 41 项，覆盖真实生成的合成 PDF 与伪 PDF。未验证实时提交表单、官方模板版本或团队真实披露。下一步用英文练习稿串联导出及项目检查。

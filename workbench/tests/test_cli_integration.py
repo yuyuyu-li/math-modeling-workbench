@@ -100,3 +100,21 @@ def test_cli_scientific_scenario_and_bad_input(tmp_path):
     path.write_text('{"seed":0,"seed":1}')
     assert 'Duplicate' in command(tmp_path, project, *args, expected=2)['error']
     assert 'inside' in command(tmp_path, project, *args[:-1], '../x', expected=2)['error']
+
+
+def test_config_check_is_not_pdf_preflight(tmp_path):
+    shutil.copytree(ROOT/'workbench/profiles', tmp_path/'workbench/profiles')
+    command(tmp_path, tmp_path, 'init', 'paper', '--contest', 'mcm-icm', '--year', '2027')
+    base = tmp_path/'projects/paper'
+    path = base/'project.json'
+    conf = json.loads(path.read_text(encoding='utf-8'))
+    conf['deliverables'].update(solution='submission/0000000.pdf', control_number='0000000', ai_used='no')
+    path.write_text(json.dumps(conf), encoding='utf-8')
+    (base/'submission/0000000.pdf').write_bytes(b'invalid PDF')
+    assert command(tmp_path, base, 'check', 'paper')[0]['config_status'] == 'PENDING'
+    report = command(tmp_path, base, 'pdf-check', 'paper', expected=1)
+    assert report['errors'] and not report['machine_checks_pass']
+    assert report['full_compliance'] == 'NOT_VERIFIED'
+    conf['contest']['year'] = 2028
+    path.write_text(json.dumps(conf), encoding='utf-8')
+    assert '2027' in command(tmp_path, base, 'pdf-check', 'paper', expected=2)['error']

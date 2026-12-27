@@ -615,6 +615,9 @@ def main():
     scenario = sub.add_parser('scenario-check', help='Compare inventory policies under paired demand draws')
     scenario.add_argument('id')
     scenario.add_argument('--spec', required=True, help='Project-relative demand and policy JSON')
+    pdf = sub.add_parser('pdf-check', help='Preflight the actual PDF configured for MCM/ICM 2027')
+    pdf.add_argument('id')
+    pdf.add_argument('--ai-tool', action='append', default=[], help='Check each declared tool in three sections')
     args = parser.parse_args()
     root = args.workspace.resolve()
     try:
@@ -632,6 +635,10 @@ def main():
             result = register_result(root,args.id,args.result_id,args.source,args.key,args.unit,args.scope,args.replace)
         elif args.command == 'bind-translation':
             result = bind_translation(root,args.id,args.target,args.target_language,args.result_id,args.refresh)
+        elif args.command == 'pdf-check':
+            from delivery import inspect_project_pdf
+            base, conf = find_project(root, args.id)
+            result = inspect_project_pdf(base, conf, args.ai_tool)
         elif args.command == 'scenario-check':
             from scenarios import check_scenario
             base, conf = find_project(root, args.id)
@@ -662,7 +669,7 @@ def main():
         if args.command == 'linkcheck':
             return 1 if result['missing'] else 0
         return 1 if ((isinstance(result, list) and any(x.get('config_status') == 'FAIL' for x in result))
-                     or (args.command in ('experiment-check','solution-check') and result['status']=='FAIL')) else 0
+                     or (isinstance(result, dict) and result.get('status') == 'FAIL')) else 0
     except (ValueError, OSError, KeyError, TypeError, InvalidOperation, IndexError) as exc:
         print(json.dumps({'error': str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
