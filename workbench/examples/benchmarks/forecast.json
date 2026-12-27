@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "kind": "forecast",
+  "unit": "bp",
+  "series": "inputs/benchmarks/bls.json",
+  "horizon": 3,
+  "validation_blocks": 2,
+  "windows": [3]
+}

@@ -39,3 +39,9 @@
 上个远端检查点 `dd18168`。按[运筹示例](../skills/modeling-workbench/references/operations.md)实跑三个 solution-check。SciPy 1.17.0 下，LP 收益 10 → 11.5 USD，流费用 40 → 30 USD，精确核验证明两者在给定模型内最优。MILP 收益 10 → 11 USD，求解器报告最优，独立区间仍为 [11, 11.5]，不能宣称独立证实最优。
 
 `python -m pytest workbench/tests/test_operations.py workbench/tests/test_solutions.py workbench/tests/test_forecasting.py workbench/tests/test_tours.py -q` 通过 115 项。覆盖无解、限时、非整点及界冲突。下一步将计划、复算、稿件和实物交付接到同一个练习项目。
+
+## F · 预测反例和非对称路线
+
+上个远端检查点 `62c5aea`。[BLS 首发序列](../skills/modeling-workbench/references/forecast.md)实测趋势法相对末值的验证 MAE 增益 2.554834 bp，留出增益 −8.725275 bp。保留退步并逐步定位，改变留出观测不会改动选模和留出预测。[有向路线](../skills/modeling-workbench/references/tour.md)候选 93、最近邻 71、最优 46 分钟，界从 38 收紧至 44，120 条路径枚举独立核实最优。
+
+`python -m pytest workbench/tests/test_benchmarks.py workbench/tests/test_scenarios.py workbench/tests/test_tours.py workbench/tests/test_forecasting.py -q` 通过 89 项，两例均用 solution-check 运行。下一步测试审题契约和可恢复练习，历史预测只作回顾。

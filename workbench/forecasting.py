@@ -148,7 +148,9 @@ def solve(spec, load, issues, metrics):
                    validation=validation, validation_count=end-first, test_count=h,
                    test_start=periods[end], test={}, future=None)
     metrics['validation_mae'] = losses[selected]
-    for name in dict.fromkeys(['last'] + (['seasonal'] if season else []) + [selected]):
+    baselines = ['last'] + (['seasonal'] if season else [])
+    absolute_errors = {}
+    for name in dict.fromkeys(baselines + [selected]):
         try:
             p, fit = predict(name, y[:end], h, season)
         except ValueError as exc:
@@ -158,11 +160,25 @@ def solve(spec, load, issues, metrics):
         mae, mse, bias = errors(p, actual)
         details['test'][name] = dict(fit=fit, rows=rows(periods, end, p, actual),
                                      scores=scores(p, actual))
+        absolute_errors[name] = [abs(pred - truth) for pred, truth in zip(p, actual)]
+        for row, error in zip(details['test'][name]['rows'], absolute_errors[name]):
+            row['absolute_error'] = formatted(error, 6)
         if name == selected:
             metrics.update(test_mae=mae, test_rmse=mse, test_bias=bias)
         if name in ('last', 'seasonal'):
             metrics[name+'_mae'] = mae
             metrics[name+'_rmse'] = mse
+    # Compare the same origin and target before rounding. Each test lead has
+    # exactly one observation, unlike the validation scores pooled over folds.
+    for name in baselines:
+        metrics[f'validation_{name}_gain'] = losses[name] - losses[selected]
+    for step, error in enumerate(absolute_errors[selected], 1):
+        metrics[f'test_ae_{step}'] = error
+        row = details['test'][selected]['rows'][step - 1]
+        for name in baselines:
+            gain = absolute_errors[name][step - 1] - error
+            metrics[f'{name}_gain_{step}'] = gain
+            row[f'{name}_gain'] = formatted(gain, 6)
     metrics['mae_gain'] = metrics['last_mae'] - metrics['test_mae']
     details['warnings'] = []
     if metrics['mae_gain'] < 0:
