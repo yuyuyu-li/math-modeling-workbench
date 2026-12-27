@@ -1,0 +1,12 @@
+{
+  "demand": [60, 80, 100, 120, 140],
+  "probabilities": [0.1, 0.25, 0.35, 0.2, 0.1],
+  "orders": [60, 80, 100, 120, 140],
+  "baseline": 100,
+  "holding_cost": 1,
+  "shortage_cost": 4,
+  "shortage_costs": [1, 2, 4, 8, 12],
+  "cost_weights": [0, 0.25, 0.5, 0.75, 1],
+  "seed": 2027,
+  "trials": 20000
+}

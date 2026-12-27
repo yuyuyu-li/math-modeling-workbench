@@ -21,3 +21,9 @@
 上个远端检查点 `f5ece94`。JSON 先序列化再同目录原子替换，拒绝 Windows 设备名，忽略虚拟环境。默认链接检查覆盖四个共享技能，历史本地引用单列。verify 绑定示例、可选依赖清单与 CI，refresh 不再发布本机登记和规则存档哈希。
 
 `python -m pytest workbench/tests/test_manage.py workbench/tests/test_linkcheck.py workbench/tests/test_verification_evidence.py workbench/tests/test_cli_integration.py -q` 在 Linux 通过 100 项，含替换失败、中文路径与项目保护。下一步接入求解及交付。仍须在 Windows 重跑，原子写入不支持多进程并发修改同一本账。
+
+## C · 仿真与决策
+
+上个远端检查点 `4bb3c85`。按[配对仿真](../skills/modeling-workbench/references/scenarios.md)从管理入口运行自建数据。种子 2027，20,000 次，订 100 与 120 件的期望损失分别为 41 和 31 USD。解析节省 10，模拟 9.605，95% 同时区间约 [8.454, 10.756] USD。成本权重变化会使最优选择从 140 切换到 120。区间仅衡量抽样误差。
+
+`python -m pytest workbench/tests/test_scenarios.py workbench/tests/test_cli_integration.py -q` 通过 32 项，含逐次重放和 CLI 拒绝重复键。下一步加入运筹证据和论文实物，保留真实数据外推限制。

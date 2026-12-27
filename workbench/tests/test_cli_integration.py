@@ -85,3 +85,18 @@ def test_cli_reports_chinese_paths_with_non_utf8_stdout(tmp_path):
     assert proc.returncode == 0, proc.stderr.decode('utf-8', 'replace')
     report = json.loads(proc.stdout.decode('utf-8'))
     assert report['status'] == 'LINKCHECK_PASS' and '使用指南.md' in proc.stdout.decode('utf-8')
+
+
+def test_cli_scientific_scenario_and_bad_input(tmp_path):
+    shutil.copytree(ROOT/'workbench/profiles', tmp_path/'workbench/profiles')
+    command(tmp_path, tmp_path, 'init', 'toy', '--contest', 'practice', '--year', '2027')
+    project = tmp_path/'projects/toy'
+    path = project/'inputs/订货 方案.json'
+    shutil.copyfile(ROOT/'workbench/examples/scenarios/inventory.json', path)
+    args = ['scenario-check', 'toy', '--spec', 'inputs/订货 方案.json']
+    data = command(tmp_path, project, *args)
+    assert data['best_order'] == 120 and data['savings'] == 10
+    assert len(data['input_sha256']) == len(data['engine_sha256']) == 64
+    path.write_text('{"seed":0,"seed":1}')
+    assert 'Duplicate' in command(tmp_path, project, *args, expected=2)['error']
+    assert 'inside' in command(tmp_path, project, *args[:-1], '../x', expected=2)['error']

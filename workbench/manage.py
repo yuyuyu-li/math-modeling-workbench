@@ -612,6 +612,9 @@ def main():
     solution.add_argument('id')
     solution.add_argument('--contract', required=True, help='Project-relative JSON model and evidence paths')
     solution.add_argument('--report-language', choices=LANGS)
+    scenario = sub.add_parser('scenario-check', help='Compare inventory policies under paired demand draws')
+    scenario.add_argument('id')
+    scenario.add_argument('--spec', required=True, help='Project-relative demand and policy JSON')
     args = parser.parse_args()
     root = args.workspace.resolve()
     try:
@@ -629,6 +632,10 @@ def main():
             result = register_result(root,args.id,args.result_id,args.source,args.key,args.unit,args.scope,args.replace)
         elif args.command == 'bind-translation':
             result = bind_translation(root,args.id,args.target,args.target_language,args.result_id,args.refresh)
+        elif args.command == 'scenario-check':
+            from scenarios import check_scenario
+            base, conf = find_project(root, args.id)
+            result = check_scenario(base, args.spec)
         elif args.command in ('experiment-check', 'solution-check'):
             base,conf=find_project(root,args.id)
             language = args.report_language or conf['languages']['working']
