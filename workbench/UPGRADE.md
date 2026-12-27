@@ -33,3 +33,9 @@
 上个远端检查点 `42e85d2`。2026-12-27 重新核对[规则与来源](../skills/mcm-icm-preparation/references/official-rules.md)。`pdf-check <id> --ai-tool <工具名>` 直接解析项目指定 PDF，报告 SHA-256、计页、摘要和文献定位、AI 附录分界、工具名出现页及人工审阅清单。错误年份拒绝运行，国赛保留原届次。
 
 `python -m pytest workbench/tests/test_preflight_pdf.py workbench/tests/test_cli_integration.py -q` 通过 41 项，覆盖真实生成的合成 PDF 与伪 PDF。未验证实时提交表单、官方模板版本或团队真实披露。下一步用英文练习稿串联导出及项目检查。
+
+## E · 线性规划、混合整数和网络流
+
+上个远端检查点 `dd18168`。按[运筹示例](../skills/modeling-workbench/references/operations.md)实跑三个 solution-check。SciPy 1.17.0 下，LP 收益 10 → 11.5 USD，流费用 40 → 30 USD，精确核验证明两者在给定模型内最优。MILP 收益 10 → 11 USD，求解器报告最优，独立区间仍为 [11, 11.5]，不能宣称独立证实最优。
+
+`python -m pytest workbench/tests/test_operations.py workbench/tests/test_solutions.py workbench/tests/test_forecasting.py workbench/tests/test_tours.py -q` 通过 115 项。覆盖无解、限时、非整点及界冲突。下一步将计划、复算、稿件和实物交付接到同一个练习项目。

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1, "kind": "linear", "unit": "USD", "direction": "max",
+  "bounds": {"standard": [0, 5], "premium": [0, 5]},
+  "integer_variables": [],
+  "objective": {"standard": 3, "premium": 2},
+  "constraints": [
+    {"id": "labor", "coefficients": {"standard": 2, "premium": 1}, "op": "<=", "rhs": 7},
+    {"id": "stock", "coefficients": {"standard": 1, "premium": 1}, "op": "<=", "rhs": 4.5}
+  ],
+  "baseline": "operations/production-base.json"
+}

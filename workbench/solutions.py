@@ -223,6 +223,9 @@ def check_claims(claims, conf, read, render, metrics, unit, issues):
 
 def summary(kind, details, values, unit, language):
     """Describe only checked evidence. Do not imply a rounded tie or a generalization result."""
+    if kind in ('linear', 'min_cost_flow'):
+        from operations import describe
+        return describe(details, values, unit, language)
     if kind == 'tour':
         from tours import describe
         return describe(details, values, unit, language)
@@ -280,6 +283,11 @@ def check_solution(root, relative, conf, language='zh'):
     kind = spec.get('kind')
     if kind == 'integer_linear':
         fields(spec, common + ['candidate', 'baseline', 'bounds', 'objective', 'constraints', 'direction'], ['claims'])
+    elif kind == 'linear':
+        fields(spec, common + ['baseline', 'bounds', 'objective', 'constraints', 'direction', 'integer_variables'],
+               ['claims', 'time_limit', 'node_limit'])
+    elif kind == 'min_cost_flow':
+        fields(spec, common + ['baseline', 'balances', 'arcs'], ['claims', 'time_limit'])
     elif kind == 'prediction':
         fields(spec, common + ['candidate', 'baseline', 'truth', 'train_ids'], ['time_index', 'claims'])
     elif kind == 'tour':
@@ -287,7 +295,7 @@ def check_solution(root, relative, conf, language='zh'):
     elif kind == 'forecast':
         fields(spec, common + ['series', 'horizon', 'validation_blocks'], ['windows', 'season', 'claims'])
     else:
-        raise ValueError('Expected integer_linear, prediction, forecast or tour')
+        raise ValueError('Expected integer_linear, prediction, forecast or tour (also supported: linear, min_cost_flow)')
     unit = text(spec['unit'], 'unit')
     if unit != unit.strip() or not unit.isprintable():
         raise ValueError('Use a printable unit without surrounding spaces')
@@ -296,7 +304,12 @@ def check_solution(root, relative, conf, language='zh'):
         baseline = vector(load(spec['baseline']), 'baseline')
     issues = []
     metrics = {}
-    if kind == 'forecast':
+    if kind in ('linear', 'min_cost_flow'):
+        from operations import solve
+        details = solve(spec, load, issues, metrics)
+        scope = ('有界线性模型。独立回代声明的条件，只有精确可行且证书闭合才确认最优。',
+                 'Bounded linear model. Optimality requires exact feasibility and a matching verified bound.')
+    elif kind == 'forecast':
         from forecasting import solve
         details = solve(spec, load, issues, metrics)
         scope = ('单条等间隔序列，假定各期数值当期可见。末段只检验一次。全量重拟合的未来值尚未验证。',
