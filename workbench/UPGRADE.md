@@ -45,3 +45,9 @@
 上个远端检查点 `62c5aea`。[BLS 首发序列](../skills/modeling-workbench/references/forecast.md)实测趋势法相对末值的验证 MAE 增益 2.554834 bp，留出增益 −8.725275 bp。保留退步并逐步定位，改变留出观测不会改动选模和留出预测。[有向路线](../skills/modeling-workbench/references/tour.md)候选 93、最近邻 71、最优 46 分钟，界从 38 收紧至 44，120 条路径枚举独立核实最优。
 
 `python -m pytest workbench/tests/test_benchmarks.py workbench/tests/test_scenarios.py workbench/tests/test_tours.py workbench/tests/test_forecasting.py -q` 通过 89 项，两例均用 solution-check 运行。下一步测试审题契约和可恢复练习，历史预测只作回顾。
+
+## G · 审题、数据和决策时点
+
+上个远端检查点 `f5cfd02`。按[两问计划](../skills/modeling-workbench/references/planning.md)实跑 `plan-check bench`，Q1 与 Q2 为 PLANNED，输入版本匹配。计划保存候选、基线、约束、可用时点、反证测试和回退条件。
+
+`python -m pytest -q workbench/tests/test_planning.py workbench/tests/test_operations.py` 通过 54 项，含标准库环境、未来信息、中文路径、错误退出码和变更传播。声明时点需另核原始记录。下一步让计划的指标 ID 贯穿 CSV、摘要、结论及 PDF。

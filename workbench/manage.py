@@ -618,6 +618,9 @@ def main():
     pdf = sub.add_parser('pdf-check', help='Preflight the actual PDF configured for MCM/ICM 2027')
     pdf.add_argument('id')
     pdf.add_argument('--ai-tool', action='append', default=[], help='Check each declared tool in three sections')
+    plan = sub.add_parser('plan-check', help='Check question dependencies, input versions and availability')
+    plan.add_argument('id')
+    plan.add_argument('--plan', default='workflow_control/plan.json')
     args = parser.parse_args()
     root = args.workspace.resolve()
     try:
@@ -635,6 +638,10 @@ def main():
             result = register_result(root,args.id,args.result_id,args.source,args.key,args.unit,args.scope,args.replace)
         elif args.command == 'bind-translation':
             result = bind_translation(root,args.id,args.target,args.target_language,args.result_id,args.refresh)
+        elif args.command == 'plan-check':
+            from planning import check_plan
+            base, conf = find_project(root, args.id)
+            result = check_plan(base, args.plan)
         elif args.command == 'pdf-check':
             from delivery import inspect_project_pdf
             base, conf = find_project(root, args.id)
