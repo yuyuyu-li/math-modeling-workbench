@@ -51,3 +51,9 @@
 上个远端检查点 `f5cfd02`。按[两问计划](../skills/modeling-workbench/references/planning.md)实跑 `plan-check bench`，Q1 与 Q2 为 PLANNED，输入版本匹配。计划保存候选、基线、约束、可用时点、反证测试和回退条件。
 
 `python -m pytest -q workbench/tests/test_planning.py workbench/tests/test_operations.py` 通过 54 项，含标准库环境、未来信息、中文路径、错误退出码和变更传播。声明时点需另核原始记录。下一步让计划的指标 ID 贯穿 CSV、摘要、结论及 PDF。
+
+## H · 论文证据冻结与重验
+
+上个远端检查点 `dc2e259`。evidence-freeze 将计划、运行规格、源数据和代码、登记的精确 JSON 数值、CSV、图、摘要、结论及已选 PDF 逐项绑定，evidence-check 只读重验。外部项目不执行用户代码。修正 result-add 高精度小数和数组键，缺少实际回执文件或回执哈希不再回显已确认。
+
+`python -m pytest -q workbench/tests/test_evidence.py` 13 项通过，`test_manage.py` 73 项通过，覆盖 9 份依赖、10 个定位点及篡改负例。下一步演练 PDF 内 10 处额外定位、断点与回滚，验证实际图形。文件绑定不能证明来源真实性。

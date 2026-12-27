@@ -49,8 +49,19 @@ def digest(path):
 
 
 def json_value(root, ref):
-    value = read_json(inside(root, ref['path']))
+    def unique(pairs):
+        result = dict(pairs)
+        if len(pairs) != len(result):
+            raise ValueError('Duplicate JSON key in computed source')
+        return result
+
+    value = json.loads(inside(root, ref['path']).read_text(encoding='utf-8-sig'),
+                       parse_float=Decimal, object_pairs_hook=unique)
     for key in ref['key']:
+        if isinstance(value, list):
+            if not re.fullmatch(r'0|[1-9][0-9]*', str(key)):
+                raise ValueError('Use a nonnegative array index in the source key')
+            key = int(key)
         value = value[key]
     number = Decimal(str(value))
     if not number.is_finite():
@@ -335,8 +346,12 @@ def check_project(root, project_id):
         issue('ERROR', 'STATE_PROBLEM', 'Workflow state and problem letter differ; old task gates cannot migrate.')
     if conf.get('submission', {}).get('status') == 'SUBMISSION_CONFIRMED':
         receipt = conf['submission'].get('receipt')
-        if not receipt:
-            issue('ERROR', 'SUBMISSION_RECEIPT', 'Confirmed status cannot be asserted without actual platform receipt evidence.')
+        try:
+            proof = inside(base, receipt)
+            if not proof.is_file() or not proof.stat().st_size or digest(proof) != conf['submission'].get('receipt_sha256'):
+                raise ValueError('Expected a nonempty local receipt file and matching receipt_sha256.')
+        except (OSError, TypeError, ValueError) as exc:
+            issue('ERROR', 'SUBMISSION_RECEIPT', str(exc))
     for comparison in conf.get('consistency_checks', []):
         try:
             a, b = json_value(base, comparison['left']), json_value(base, comparison['right'])
@@ -378,7 +393,8 @@ def check_project(root, project_id):
     return {'id': project_id, 'root': str(base), 'contest': conf.get('contest'), 'languages': langs,
             'mode': conf.get('mode'), 'lifecycle': conf.get('lifecycle'), 'config_status': verdict,
             'prior_workflow_completion': prior.get('completion_status', 'NOT_VERIFIED'),
-            'submission_status': conf.get('submission', {}).get('status', 'NOT_SUBMITTED'),
+            'submission_status': ('NOT_VERIFIED' if any(x['code'] == 'SUBMISSION_RECEIPT' for x in issues)
+                                  else conf.get('submission', {}).get('status', 'NOT_SUBMITTED')),
             'full_compliance': 'NOT_VERIFIED', 'issues': issues,
             'manual_checks': ['Current official/local rules and deadlines', 'Mathematics and source data',
                               'Bilingual semantic/number/unit consistency', 'Every rendered page and anonymity',
@@ -621,6 +637,13 @@ def main():
     plan = sub.add_parser('plan-check', help='Check question dependencies, input versions and availability')
     plan.add_argument('id')
     plan.add_argument('--plan', default='workflow_control/plan.json')
+    freeze = sub.add_parser('evidence-freeze', help='Pin checked result, CSV, figure and manuscript versions')
+    freeze.add_argument('id')
+    freeze.add_argument('--spec', required=True)
+    freeze.add_argument('--output', required=True)
+    evidence = sub.add_parser('evidence-check', help='Recheck project claims against the frozen ledger')
+    evidence.add_argument('id')
+    evidence.add_argument('--ledger', help='Project-relative ledger, defaults to the configured evidence ledger')
     args = parser.parse_args()
     root = args.workspace.resolve()
     try:
@@ -638,6 +661,14 @@ def main():
             result = register_result(root,args.id,args.result_id,args.source,args.key,args.unit,args.scope,args.replace)
         elif args.command == 'bind-translation':
             result = bind_translation(root,args.id,args.target,args.target_language,args.result_id,args.refresh)
+        elif args.command in ('evidence-check', 'evidence-freeze'):
+            from evidence import check_evidence, freeze_evidence
+            base, conf = find_project(root, args.id)
+            if args.command == 'evidence-freeze':
+                result = freeze_evidence(base, conf, args.spec, args.output)
+            else:
+                ledger = args.ledger or conf['paths'].get('evidence_ledger', 'workflow_control/evidence-ledger.json')
+                result = check_evidence(base, conf, ledger)
         elif args.command == 'plan-check':
             from planning import check_plan
             base, conf = find_project(root, args.id)

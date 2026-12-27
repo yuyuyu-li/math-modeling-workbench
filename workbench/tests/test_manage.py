@@ -441,3 +441,24 @@ def test_failed_replace_preserves_previous_registry(workspace, monkeypatch):
         wb.write_json(path, {'projects': ['new']})
     assert path.read_bytes() == old
     assert not list(path.parent.glob('.workbench-*.tmp'))
+
+
+def test_precise_registered_result_and_list_index(workspace):
+    base = setup_project(workspace)
+    source = base/'results/calc.json'
+    source.write_text('{"scores":[0.1234567890123456789012]}')
+    args = workspace, 'sample', 'mae', 'results/calc.json', ['scores', '0'], 'kg', 'test'
+    assert wb.register_result(*args)['value'] == '0.1234567890123456789012'
+    assert 'RESULT_VALUE_MISMATCH' not in codes(workspace)
+    source.write_text('{"scores":[5],"scores":[6]}')
+    with pytest.raises(ValueError, match='Duplicate'):
+        wb.register_result(*args, replace=True)
+
+
+def test_missing_receipt_cannot_be_reported_as_confirmed(workspace):
+    base = setup_project(workspace)
+    conf = load(base)
+    conf['submission'].update(status='SUBMISSION_CONFIRMED', receipt='submission/missing.pdf')
+    save(base, conf)
+    assert wb.check_project(workspace, 'sample')['submission_status'] == 'NOT_VERIFIED'
+    assert 'SUBMISSION_RECEIPT' in codes(workspace)

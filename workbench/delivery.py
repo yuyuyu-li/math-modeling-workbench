@@ -23,6 +23,6 @@ def inspect_project_pdf(base, conf, tools=()):
         report['errors'].append('The COMAP solution must be one PDF with any AI report at the end.')
     report['machine_checks_pass'] = not report['errors']
     report['status'] = 'CHECKS_PASS' if report['machine_checks_pass'] else 'FAIL'
-    report['project_rule_review'] = conf['rules']['status']
+    report['declared_rule_status'] = conf['rules']['status']
     report['scope'] = 'PDF_MACHINE_CHECKS_ONLY'
     return report
