@@ -389,6 +389,22 @@ def check_project(root, project_id):
                     issue('ERROR', 'LEGACY_INPUT_CHANGED', str(original.relative_to(base)))
         except (ValueError, OSError, KeyError, TypeError) as exc:
             issue('ERROR', 'LEGACY_INPUT_MANIFEST', str(exc))
+    if conf.get('paths', {}).get('evidence_ledger'):
+        # Fast stale-file detection without importing optional PDF packages.
+        try:
+            ledger = read_json(inside(base, conf['paths']['evidence_ledger']))
+            versions = ledger['sha256']
+            if not isinstance(versions, dict) or not versions or ledger['spec'] not in versions:
+                raise ValueError('Missing frozen artifact map.')
+            for name in [conf['paths']['result_contract'], manuscript.get('authoritative_source'), deliver.get('solution')]:
+                if name and name not in versions:
+                    issue('ERROR', 'UNBOUND_ARTIFACT', name)
+            for name, expected in versions.items():
+                path = inside(base, name)
+                if not path.is_file() or digest(path) != expected:
+                    issue('ERROR', 'STALE_ARTIFACT', name)
+        except (OSError, TypeError, KeyError, ValueError) as exc:
+            issue('ERROR', 'EVIDENCE_LEDGER', str(exc))
     verdict = 'FAIL' if any(x['level'] == 'ERROR' for x in issues) else 'PENDING' if issues else 'CONFIG_CHECKS_PASS'
     return {'id': project_id, 'root': str(base), 'contest': conf.get('contest'), 'languages': langs,
             'mode': conf.get('mode'), 'lifecycle': conf.get('lifecycle'), 'config_status': verdict,
@@ -644,6 +660,11 @@ def main():
     evidence = sub.add_parser('evidence-check', help='Recheck project claims against the frozen ledger')
     evidence.add_argument('id')
     evidence.add_argument('--ledger', help='Project-relative ledger, defaults to the configured evidence ledger')
+    practice = sub.add_parser('practice', help='Run or resume the synthetic inventory exercise')
+    practice.add_argument('id')
+    practice.add_argument('--run', default='v1', help='Immutable version such as v1 or v2')
+    practice.add_argument('--through', choices=['solve', 'paper', 'pdf', 'verify'], default='verify')
+    practice.add_argument('--status', action='store_true', help='Read-only checkpoint and stale-file check')
     args = parser.parse_args()
     root = args.workspace.resolve()
     try:
@@ -661,6 +682,9 @@ def main():
             result = register_result(root,args.id,args.result_id,args.source,args.key,args.unit,args.scope,args.replace)
         elif args.command == 'bind-translation':
             result = bind_translation(root,args.id,args.target,args.target_language,args.result_id,args.refresh)
+        elif args.command == 'practice':
+            from practice import inventory
+            result = inventory(root, args.id, args.run, args.through, args.status)
         elif args.command in ('evidence-check', 'evidence-freeze'):
             from evidence import check_evidence, freeze_evidence
             base, conf = find_project(root, args.id)

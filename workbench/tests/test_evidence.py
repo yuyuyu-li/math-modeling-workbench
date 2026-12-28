@@ -143,3 +143,18 @@ def test_freeze_locates_disagreement_before_writing(tmp_path, project, name, bef
 def test_freeze_refuses_outside_project(tmp_path, project):
     assert cli(tmp_path, *FREEZE[:-1], '../outside.json', expected=2)['error']
     assert not (project.parent / 'outside.json').exists()
+
+
+@pytest.mark.parametrize(('name', 'bad_content', 'code'), [
+    (FIGURE, '<svg/>', 'FIGURE_FORMAT'),
+    (TABLE, 'order,loss,saving\n120,"31,10\n', 'TABLE_READ'),
+    (PAPER, 'orders-elsewhere.svg', 'FIGURE_LINK'),
+])
+def test_freeze_rejects_bad_figure_or_csv(tmp_path, project, name, bad_content, code):
+    path = project / name
+    if name == PAPER:
+        bad_content = path.read_text(encoding='utf-8').replace('orders.svg', bad_content)
+    path.write_text(bad_content, encoding='utf-8')
+    report = cli(tmp_path, *FREEZE, expected=1)
+    assert any(issue['code'] == code and issue['path'] == name for issue in report['issues'])
+    assert not (project / LEDGER).exists()

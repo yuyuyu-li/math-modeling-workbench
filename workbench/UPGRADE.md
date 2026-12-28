@@ -57,3 +57,9 @@
 上个远端检查点 `dc2e259`。evidence-freeze 将计划、运行规格、源数据和代码、登记的精确 JSON 数值、CSV、图、摘要、结论及已选 PDF 逐项绑定，evidence-check 只读重验。外部项目不执行用户代码。修正 result-add 高精度小数和数组键，缺少实际回执文件或回执哈希不再回显已确认。
 
 `python -m pytest -q workbench/tests/test_evidence.py` 13 项通过，`test_manage.py` 73 项通过，覆盖 9 份依赖、10 个定位点及篡改负例。下一步演练 PDF 内 10 处额外定位、断点与回滚，验证实际图形。文件绑定不能证明来源真实性。
+
+## I · 完整演练、断点和旧版保护（2026-12-28）
+
+上个远端检查点 `f07c9ad`。临时克隆在计算额度恢复后已重置，按远端前 8 个提交与上轮记录恢复未推送的练习。运行 `python workbench/manage.py practice supply --through solve`，查询 `--status` 后省略选项续做。实际导出 PDF 56,800 字节，SHA-256 为 `d0866bea3a9751281973bc2e149fa0f6d8d646135d21c4624b3b61b35295a50a`，与中断前一致。Poppler 逐页渲染查看了英文摘要、正文表格、双图及文献、AI 说明四页，未见裁切。机器预检计 3 页解答，第 4 页为 AI 说明。
+
+`python -m pytest -q workbench/tests/test_practice.py workbench/tests/test_evidence.py` 20 项通过。通过禁用 site-packages 触发绘图中断，恢复依赖后续跑，比较原始求解文件时间和哈希、两版产物、坏检查点及人工改稿保护。英文主稿和 PDF 5 指标共 20 处数字与单位吻合。check --all 对练习返回 PENDING，保留规则、独立审核和翻译状态。下一步发布轻量练习实物、核对技能版本与全套 CI。未使用官方模板或真实日志，无实际提交。
