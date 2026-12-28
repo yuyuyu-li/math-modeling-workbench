@@ -1,0 +1,243 @@
+{
+  "status": "CHECKS_PASS",
+  "seed": 2027,
+  "trials": 20000,
+  "sampling": "iid_common_demand",
+  "interval": "simultaneous_hoeffding_95",
+  "demand_counts": [
+    {
+      "demand": 60,
+      "count": 1979
+    },
+    {
+      "demand": 80,
+      "count": 5057
+    },
+    {
+      "demand": 100,
+      "count": 7043
+    },
+    {
+      "demand": 120,
+      "count": 3944
+    },
+    {
+      "demand": 140,
+      "count": 1977
+    }
+  ],
+  "baseline": 100,
+  "baseline_cost": 41.0,
+  "best_order": 120,
+  "best_orders": [
+    120
+  ],
+  "best_cost": 31.0,
+  "savings": 10.0,
+  "rows": [
+    {
+      "order": 60,
+      "expected_cost": 156.0,
+      "stockout_probability": 0.9,
+      "expected_excess": 0.0,
+      "expected_unmet": 39.0,
+      "simulated_cost": 155.532,
+      "paired_savings": -114.925,
+      "paired_se": 0.47196224019280225,
+      "paired_ci95": [
+        -117.22680741300137,
+        -112.62319258699863
+      ]
+    },
+    {
+      "order": 80,
+      "expected_cost": 86.0,
+      "stockout_probability": 0.65,
+      "expected_excess": 2.0,
+      "expected_unmet": 21.0,
+      "simulated_cost": 85.427,
+      "paired_savings": -44.82,
+      "paired_se": 0.3376745196251269,
+      "paired_ci95": [
+        -45.970903706500685,
+        -43.669096293499315
+      ]
+    },
+    {
+      "order": 100,
+      "expected_cost": 41.0,
+      "stockout_probability": 0.3,
+      "expected_excess": 9.0,
+      "expected_unmet": 8.0,
+      "simulated_cost": 40.607,
+      "paired_savings": 0.0,
+      "paired_se": 0.0,
+      "paired_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "order": 120,
+      "expected_cost": 31.0,
+      "stockout_probability": 0.1,
+      "expected_excess": 23.0,
+      "expected_unmet": 2.0,
+      "simulated_cost": 31.002,
+      "paired_savings": 9.605,
+      "paired_se": 0.3228117239513708,
+      "paired_ci95": [
+        8.454096293499319,
+        10.755903706500682
+      ]
+    },
+    {
+      "order": 140,
+      "expected_cost": 41.0,
+      "stockout_probability": 0.0,
+      "expected_excess": 41.0,
+      "expected_unmet": 0.0,
+      "simulated_cost": 41.117,
+      "paired_savings": -0.51,
+      "paired_se": 0.4672664249607442,
+      "paired_ci95": [
+        -2.8118074130013646,
+        1.7918074130013648
+      ]
+    }
+  ],
+  "pareto_orders": [
+    120,
+    140
+  ],
+  "rankings": [
+    {
+      "cost_weight": 0.0,
+      "best_orders": [
+        140
+      ],
+      "scores": [
+        {
+          "order": 120,
+          "score": 0.1111111111111111
+        },
+        {
+          "order": 140,
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "cost_weight": 0.25,
+      "best_orders": [
+        140
+      ],
+      "scores": [
+        {
+          "order": 120,
+          "score": 0.08333333333333333
+        },
+        {
+          "order": 140,
+          "score": 0.02
+        }
+      ]
+    },
+    {
+      "cost_weight": 0.5,
+      "best_orders": [
+        140
+      ],
+      "scores": [
+        {
+          "order": 120,
+          "score": 0.05555555555555555
+        },
+        {
+          "order": 140,
+          "score": 0.04
+        }
+      ]
+    },
+    {
+      "cost_weight": 0.75,
+      "best_orders": [
+        120
+      ],
+      "scores": [
+        {
+          "order": 120,
+          "score": 0.027777777777777776
+        },
+        {
+          "order": 140,
+          "score": 0.06
+        }
+      ]
+    },
+    {
+      "cost_weight": 1.0,
+      "best_orders": [
+        120
+      ],
+      "scores": [
+        {
+          "order": 120,
+          "score": 0.0
+        },
+        {
+          "order": 140,
+          "score": 0.08
+        }
+      ]
+    }
+  ],
+  "sensitivity": [
+    {
+      "shortage_cost": 1.0,
+      "best_cost": 17.0,
+      "best_orders": [
+        100
+      ],
+      "nominal_order_regret": 8.0
+    },
+    {
+      "shortage_cost": 2.0,
+      "best_cost": 25.0,
+      "best_orders": [
+        100
+      ],
+      "nominal_order_regret": 2.0
+    },
+    {
+      "shortage_cost": 4.0,
+      "best_cost": 31.0,
+      "best_orders": [
+        120
+      ],
+      "nominal_order_regret": 0.0
+    },
+    {
+      "shortage_cost": 8.0,
+      "best_cost": 39.0,
+      "best_orders": [
+        120
+      ],
+      "nominal_order_regret": 0.0
+    },
+    {
+      "shortage_cost": 12.0,
+      "best_cost": 41.0,
+      "best_orders": [
+        140
+      ],
+      "nominal_order_regret": 6.0
+    }
+  ],
+  "warnings": [],
+  "input": "inputs/raw/inventory.json",
+  "input_sha256": "5cc415ab2ca217c688404ad68b8f6a2d38e468741eb2b3e28f84b02acbd7b426",
+  "engine_sha256": "8ea4678e07bcc8c80f804958988c517f5d55468ec9adc683cbf7dab9963018df",
+  "service_order": 140,
+  "service_cost": 41.0
+}

@@ -25,3 +25,11 @@ Use English labels, explicit units, readable exported size, distinguishable curv
 Before solution stop time: all mathematical/content edits complete; citations resolved; AI disclosure assembled from real records; all pages visually inspected; candidate PDF named correctly, hashed and copied to an allowlisted handoff location. The trailing AI report is not storage for extra solution pages. Do not assume a last-hour formatting edit is permitted after the solution deadline.
 
 Run the helper for machine-detectable defects, then manually check summary layout, headers, minimum font/readability, anonymity including metadata/links, page boundary between solution and AI report, figure clipping, equation glyphs, requested deliverables and citation/AI completeness. A clean helper result is not full compliance certification. Preserve final PDF hash and on-screen submission/portal receipt evidence separately. Upload only when authorized; generated candidates are not evidence of submission.
+
+### Read the report against the exported PDF
+
+1. Match `sha256` to the frozen file. Match `profile_sha256` and `rules_checked_at` to the intended [2027 profile](../../../workbench/profiles/mcm-icm-2027.json). Repeat the check after any authorized pre-freeze edit.
+2. Inspect page 1 for an actual single-page summary. The helper recognizes a Summary Sheet label or a standalone Summary heading. It flags explicit continuation on page 2 but cannot detect every overflow or certify use of the official template.
+3. Check `references_page` and each source against its use in the body. The helper looks for a standalone References, Bibliography or Works Cited heading followed by readable text. It cannot validate a source or its relevance.
+4. For any AI use, match `ai_heading_pages`, `solution_pages` and the optional `ai_tool_pages` to the actual report. Check inline citations, versions, purposes, prompt/output records and team verification. Inspect any screenshots and continuation pages for misplaced solution content. A tool-name match alone cannot verify truthful disclosure.
+5. Review `header_manual_check_pages` and `small_font_manual_checks` visually. The latter uses a 0.1 pt measurement tolerance for PDF extraction. The rule still calls for readable type of at least 12 pt.

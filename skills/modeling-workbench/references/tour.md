@@ -60,9 +60,25 @@ python -X utf8 workbench/manage.py solution-check demo --contract workflow_contr
 
 - 最近邻以点名排序打破平局。逐次选择降幅最大的区段反转，检查全部内部边换向后的差额。以基线和不同的有效候选为初值，每条最多接受 60 次改良。停止原因见 `searches`。局部没有改进不能证明全局最优。
 - 含起点在内至多 15 点时，按“已访集合、末点”做子集动态规划。每个状态取前驱成本加最后一段的最小值，终态加返程，再沿前驱回溯。时间量级为 O(n²·2ⁿ)，存储量级为 O(n·2ⁿ)。
-- 对称网络删去一个点，巡回剩余部分是一条生成路径，成本至少等于剩余点的最小生成树。被删两条边的成本至少等于该点最便宜的两条关联边之和。相加得到下界，对所有删点结果取最大值。非对称网络分别累加各点最便宜的入边和出边，再取两者较大值。
+- 对称网络删去一个点，巡回剩余部分是一条生成路径，成本至少等于剩余点的最小生成树。被删两条边的成本至少等于该点最便宜的两条关联边之和。相加得到下界，对所有删点结果取最大值。非对称网络采用下述行列约减。
 - 16 至 150 点用上述启发式搜索。仅在可行成本与下界精确相等时证明最优，其他情况标记 `UNVERIFIED`。小数按共同分母转为整数运算。该证明仅覆盖给定矩阵和访问规则。
 
 ## 学习来源
 
 以 [MathModel 固定版本](https://github.com/zhanwen/MathModel/tree/cd5be91735ebf11d5ee52eb170e86a6d07131977/数学建模算法) 为学习材料，标记为 `ANALYSIS_ONLY`。阅读《图与网络》第 20 至 23 页的改良圈、巡回约束和算例，《动态规划》第 4 页的状态递推，以及《现代优化算法》第 3、5、6 页的区段交换与停止条件。页码为 PDF 页序。上面的下界方向来自删点推导。原示例的对称边差分在有向成本下需要修正。本工作台独立实现算法，未执行外部脚本。
+
+## 有向路网的可核查下界
+
+每个点 i 恰好发出一条弧，也恰好收到一条弧。若所有不同点 i、j 都满足 uᵢ + vⱼ ≤ cᵢⱼ，将整条巡回各段不等式相加，即得下界 Σuᵢ + Σvⱼ。先取各行最小值作 u，再取扣除 u 后的各列最小值作 v。交换行列顺序也计算一次，排除自环，取两个下界中较大者。若提高了原有出入边最小值下界，`bound_method` 为 `ROW_COLUMN_REDUCTION`，相等时沿用 `IN_OUT_MINIMA`。在 `details.bound_certificate.outgoing` 和 `incoming` 可按点名分别读出 u 和 v 的精确值，直接对照输入矩阵逐弧验算。
+
+[练习矩阵](../../../workbench/examples/benchmarks/roads.json)是自建的 6 点非对称行驶时间表，单位为分钟，仅用于固定弧成本测试。在仓库根目录执行。macOS 或 Linux 将第二行换成 `cp -R workbench/examples/benchmarks projects/bench/inputs/`。若已完成[预测压力测试](forecast.md)的准备，只需运行第三行。
+
+```powershell
+python -X utf8 workbench/manage.py init bench --contest practice --year 2027 --working-language zh --submission-language en --mode practice
+Copy-Item -Recurse workbench/examples/benchmarks projects/bench/inputs/
+python -X utf8 workbench/manage.py solution-check bench --contract inputs/benchmarks/tour.json
+```
+
+[候选路线](../../../workbench/examples/benchmarks/candidate.json)按字母顺序访问，成本 93 分钟，最近邻基线 71 分钟。逐段成本分别见 `candidate_legs`、`baseline_legs`。局部改良得到 47 分钟，原有简单下界为 38，行列约减提高至 44。子集动态规划证实 H → B → E → C → A → D → H 用时 46 分钟，逆向需 89 分钟。报告的 `comparison=WORSE` 针对原候选，`gap=47` 为候选与最优之差，`bound_width=2` 是独立下界与最优之差。
+
+执行 `python -m pytest workbench/tests/test_benchmarks.py -q` 对照全部 120 条巡回，检查返程、反向成本及所有非对角不等式。另一个 16 点构造例在精确动态规划规模之外，用可行路线与下界相等验证最优性。

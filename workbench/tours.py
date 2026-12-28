@@ -100,14 +100,30 @@ def one_tree(d, root):
     return total
 
 
-def lower_bound(d):
+def reduced_costs(d):
+    """Row potentials then residual column minima. Self-loops are forbidden."""
+    vertices = range(len(d))
+    row = [min(d[i][j] for j in vertices if i != j) for i in vertices]
+    col = [min(d[i][j] - row[i] for i in vertices if i != j) for j in vertices]
+    return row, col
+
+
+def bound_witness(d):
     n = len(d)
     if all(d[i][j] == d[j][i] for i in range(n) for j in range(i)):
-        return max(one_tree(d, i) for i in range(n)), 'ONE_TREE'
-    # A directed cycle must use one incoming and one outgoing arc at every stop.
-    outgoing = sum(min(d[i][j] for j in range(n) if j != i) for i in range(n))
-    incoming = sum(min(d[j][i] for j in range(n) if j != i) for i in range(n))
-    return max(outgoing, incoming), 'IN_OUT_MINIMA'
+        return max(one_tree(d, i) for i in range(n)), 'ONE_TREE', None
+    # Each cycle uses exactly one outgoing and one incoming arc per vertex.
+    # Both reduction orders satisfy row[i] + col[j] <= d[i][j] for i != j.
+    choices = [reduced_costs(d), reduced_costs(list(zip(*d)))[::-1]]
+    row, col = max(choices, key=lambda pair: sum(pair[0]) + sum(pair[1]))
+    bound = sum(row) + sum(col)
+    minima = max(sum(choices[0][0]), sum(choices[1][1]))
+    method = 'ROW_COLUMN_REDUCTION' if bound > minima else 'IN_OUT_MINIMA'
+    return bound, method, (row, col)
+
+
+def lower_bound(d):
+    return bound_witness(d)[:2]
 
 
 def parse_route(route, names, issues):
@@ -130,7 +146,11 @@ def solve(spec, load, issues, metrics):
     supplied = 'candidate' in spec
     candidate = parse_route(load(spec['candidate']), names, issues) if supplied else None
     baseline = nearest(d)
-    lower, method = lower_bound(d)
+    lower, method, potentials = bound_witness(d)
+    certificate = None
+    if potentials:
+        certificate = {key: {name: str(Fraction(value, scale)) for name, value in zip(names, values)}
+                       for key, values in zip(('outgoing', 'incoming'), potentials)}
     starts = [baseline]
     if candidate and candidate != baseline:
         starts.append(candidate)
@@ -171,13 +191,19 @@ def solve(spec, load, issues, metrics):
     def labels(path):
         return [names[i] for i in path] if path else None
 
+    def legs(path):
+        if not path:
+            return None
+        return [dict(origin=names[i], destination=names[j], cost=str(Fraction(d[i][j], scale)))
+                for i, j in zip(path, path[1:])]
+
     return dict(stops=len(d), bound_method=method, proof=proof, optimality=status,
+                bound_certificate=certificate,
                 exact_metrics={name: str(value) for name, value in metrics.items()},
                 candidate_source='FILE' if supplied else 'SOLVER',
                 baseline_route=labels(baseline), candidate_route=labels(candidate),
                 heuristic_route=labels(heuristic), best_route=labels(best),
-                best_legs=[dict(origin=names[i], destination=names[j], cost=str(Fraction(d[i][j], scale)))
-                           for i, j in zip(best, best[1:])],
+                baseline_legs=legs(baseline), candidate_legs=legs(candidate), best_legs=legs(best),
                 searches=[dict(start=labels(start), moves=moves, stop=reason,
                                cost=str(Fraction(route_cost(d, path), scale)))
                           for start, (path, moves, reason) in zip(starts, runs)])

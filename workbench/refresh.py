@@ -18,7 +18,9 @@ import verify
 
 def tree(folder):
     return {p.relative_to(folder).as_posix():manage.digest(p) for p in sorted(folder.rglob('*'))
-            if p.is_file() and '__pycache__' not in p.parts and '.pytest_cache' not in p.parts}
+            if p.is_file() and not p.is_symlink()
+            and not {'__pycache__', '.pytest_cache', '.venv', 'rule-evidence'}.intersection(p.parts)
+            and p.name != 'registry.json' and not p.name.startswith(('.env', '.workbench-'))}
 
 
 def main():
@@ -53,7 +55,10 @@ def main():
         for file in (ROOT/'skills'/name).rglob('*.md'):
             for target in re.findall(r'\]\(([^)]+)\)',file.read_text(encoding='utf-8')):
                 if '://' in target or target.startswith('#'): continue
-                if not (file.parent/target.split('#')[0]).exists():
+                dest = (file.parent / target.split('#')[0]).resolve()
+                if dest.is_relative_to(ROOT) and dest.relative_to(ROOT).as_posix().startswith(manage.LOCAL_ONLY):
+                    continue
+                if not dest.is_relative_to(ROOT) or not dest.exists():
                     links.append({'file':str(file.relative_to(ROOT)),'target':target})
     projects=[manage.check_project(ROOT,p['id']) for p in manage.entries(ROOT)['projects']]
     manage.write_json(OUT/'project-checks-final.json',{'scope':'CONFIG_AND_EVIDENCE_REGISTRATION_ONLY','projects':projects})
@@ -64,7 +69,7 @@ def main():
              'behavior_tests':tests,'test_xml_sha256':manage.digest(xml),
              'version_bound_test_evidence':proof,
              'independent_review':independent,
-             'scope':'Workbench upgrade only; no modeling, translation, rendered paper or submission verified',
+             'scope':'Workbench tests include synthetic practice only. No live competition paper, translation or submission certified.',
              'discovery':manage.discover(ROOT)}
     manage.write_json(OUT/'validation.json',summary)
     manifest_path=ROOT/'skills/skill-stack-manifest.json'

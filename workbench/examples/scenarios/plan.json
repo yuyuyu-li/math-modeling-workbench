@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "inputs": [
+    {
+      "id": "inventory",
+      "path": "inputs/raw/inventory.json",
+      "source": "自建单期练习。需求档位与概率为情景假设，时间是虚构业务时钟，不是外部观测。",
+      "cleaning": "保留原文件，不插补。求解前核对需求与概率一一对应、概率和为 1、订单档位递增、基线与名义罚金在候选集中。",
+      "available_at": "2027-01-05T08:00:00+08:00",
+      "hash_mode": "utf8-lf",
+      "sha256": "5cc415ab2ca217c688404ad68b8f6a2d38e468741eb2b3e28f84b02acbd7b426",
+      "required_fields": [
+        "demand", "probabilities", "orders", "baseline", "holding_cost",
+        "shortage_cost", "shortage_costs", "cost_weights", "seed", "trials"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "Q1",
+      "question": "需求揭晓前，快闪店应订多少件才能使给定分布下的单期预期损失最小？相对旧方案节约多少 USD？",
+      "inputs": ["inventory"],
+      "depends_on": [],
+      "decision_at": "2027-01-05T09:00:00+08:00",
+      "constraints": "仅限给定订单档位，过量每件 1 USD，缺货每件 4 USD，固定订单不能使用当期实际需求。",
+      "baseline": "固定订购 100 units。",
+      "candidate": "逐档精算期望损失，保留并列，并用同一组随机需求做配对仿真。",
+      "rationale": "分布已知且档位有限，枚举可逐项核对。单靠模拟选最小值会引入抽样误差。",
+      "validation": "逐情景损失与库存守恒公式须一致。种子 2027，模拟 20000 次，核对配对节约额的同时 95% 区间。",
+      "fallback": {
+        "trigger": "两种期望损失算法不一致，或配对区间未覆盖精确节约额。",
+        "action": "前者暂停推荐，逐情景复算。后者保留抽样警告与解析值，不用新种子筛掉失败。"
+      },
+      "metrics": ["best_order", "best_cost", "savings"]
+    },
+    {
+      "id": "Q2",
+      "question": "罚金变化时最优订量何时改变？兼顾预期成本与缺货概率时，服务方案的订量与成本是多少？",
+      "inputs": ["inventory"],
+      "depends_on": ["Q1"],
+      "decision_at": "2027-01-05T09:00:00+08:00",
+      "constraints": "沿用 Q1 需求分布与候选档位。成本和缺货概率越小越好，按全档位极差分别归一化。",
+      "baseline": "沿用 Q1 名义罚金下期望成本最低的订单。",
+      "candidate": "改变缺货罚金并计算固定原方案的遗憾值。名义罚金下取非支配方案，以成本和缺货风险各 0.5 加权选服务方案。",
+      "rationale": "成本最低未必最少缺货。直接相加会混用美元和概率，权重仅代表假设偏好。",
+      "validation": "逐档复查支配关系、罚金切换点所在区间及权重扰动后的排名。核对纯成本和纯风险端点。",
+      "fallback": {
+        "trigger": "权重变化导致首选翻转或存在并列。",
+        "action": "报告各偏好对应的方案及代价，保留所有并列，避免声称唯一稳健推荐。"
+      },
+      "metrics": ["service_order", "service_cost"]
+    }
+  ]
+}

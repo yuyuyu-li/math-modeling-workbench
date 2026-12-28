@@ -1,0 +1,10 @@
+{
+  "schema_version": 1, "kind": "min_cost_flow", "unit": "USD",
+  "balances": {"plant": 8, "hub": 0, "store": -8},
+  "arcs": [
+    {"id": "direct", "from": "plant", "to": "store", "capacity": 8, "cost": 5},
+    {"id": "in", "from": "plant", "to": "hub", "capacity": 6, "cost": 2},
+    {"id": "out", "from": "hub", "to": "store", "capacity": 5, "cost": 1}
+  ],
+  "baseline": "operations/flow-base.json"
+}

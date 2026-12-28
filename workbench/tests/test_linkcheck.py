@@ -64,3 +64,12 @@ def test_cli_exit_code_follows_missing_links(tmp_path):
                           capture_output=True, text=True, encoding='utf-8')
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert json.loads(proc.stdout)['status'] == 'LINKCHECK_FAIL'
+
+
+def test_shared_skills_checked_and_local_snapshots_excluded(tmp_path):
+    (tmp_path/'skills').mkdir()
+    (tmp_path/'skills/SKILL.md').write_text('[broken](broken.md)')
+    archive = tmp_path/'workbench/rule-evidence'
+    archive.mkdir(parents=True)
+    (archive/'private.md').write_text('[local](private.md)')
+    assert wb.linkcheck(tmp_path)['missing'] == [{'doc': 'skills/SKILL.md', 'target': 'broken.md'}]

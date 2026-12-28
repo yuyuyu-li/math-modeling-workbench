@@ -65,6 +65,29 @@ GM(1,1) 禁止非正训练数据，不擅自平移。按所读讲义第 14 页�
 
 `periods` 是逐次加 1 的整数期号，`values` 等长，最多 5000 期。缺失期先核实，不能自动填零。H 为 1 至 100，验证块数 B 为 2 至 30。最初训练长度为总期数减去 (B+1)H，至少为 4。窗口数量为 1 至 10，默认 [3]。窗口和季节周期均为不小于 2 且不超过首次训练长度的整数。
 
+## 公开数据压力测试与逐步复算
+
+在仓库根目录执行。第二行在 macOS 或 Linux 可换成 `cp -R workbench/examples/benchmarks projects/bench/inputs/`。若已按[有向巡回示例](tour.md)准备同一练习项目，只需运行第三行。
+
+```powershell
+python -X utf8 workbench/manage.py init bench --contest practice --year 2027 --working-language zh --submission-language en --mode practice
+Copy-Item -Recurse workbench/examples/benchmarks projects/bench/inputs/
+python -X utf8 workbench/manage.py solution-check bench --contract inputs/benchmarks/forecast.json --report-language en
+```
+
+[输入](../../../workbench/examples/benchmarks/bls.json)为美国劳工统计局（BLS）经季节调整的美国失业率，按**月度发布顺序**编号。2019 年 1–11 月来自 [2019 年 12 月公报 Table A 的首发列](https://www.bls.gov/news.release/archives/empsit_01102020.htm)，12 月取同一公报开头的 3.5%。2020 年 1–5 月来自 [2020 年 12 月公报 Table A 的 As First Computed 列](https://www.bls.gov/news.release/archives/empsit_01082021.htm)。使用 14.7% 等首次发布值，避免将后续修订带回当时的信息集。原百分数乘 100 换算成基点（bp），1 个百分点等于 100 bp。2026-12-27 核对了上述来源及 [BLS 公有领域说明](https://www.bls.gov/opub/copyright-information.htm)。
+
+[练习契约](../../../workbench/examples/benchmarks/forecast.json)按 8 期初始训练、两折各 3 期验证，再留出 2020 年 3–5 月。预测起点取[2 月数值实际发布时](https://www.bls.gov/news.release/archives/empsit_03062020.htm)，不能提前到 2 月末。时间段和步长为回顾性演示挑选，不能声称曾在当时发布预测，或把这里的结果当成模型一般表现。
+
+| 与末值法比较 | 线性趋势 MAE（bp） | 末值法 MAE（bp） | 基线减模型（bp） |
+| --- | ---: | ---: | ---: |
+| 滚动验证 | 7.445166 | 10 | +2.554834 |
+| 留出 | 738.725275 | 730 | −8.725275 |
+
+`validation_last_gain` 与 `mae_gain` 的符号发生反转。两者均使用未舍入误差计算。对第 k 个留出期，可核对 `test_ae_k`（入选模型绝对误差）、`last_gain_k`（末值法绝对误差减入选模型绝对误差）。指定季节基线时还有 `validation_seasonal_gain`、`seasonal_gain_k`。将 k 换成从 1 起的步数，例如稿件中的第二步增益 −8.725 bp 对应 `last_gain_2`，核稿时用 ASCII 负号。单次留出中每步只有一个样本，不能据此推断置信区间。逐行证据见 `details.test` 中入选模型的 `rows`。
+
+执行 `python -m pytest workbench/tests/test_benchmarks.py -q` 可独立重算趋势拟合与逐步误差。测试还会替换全部留出值，核对每折验证、模型选择和留出预测保持不变，同时检查最终重拟合结果随新数据更新。
+
 ## 学习范围
 
 参考 [MathModel 算法讲义固定版本](https://github.com/zhanwen/MathModel/tree/cd5be91735ebf11d5ee52eb170e86a6d07131977/数学建模算法)，按 `ANALYSIS_ONLY` 使用。选读《时间序列模型》PDF 第 2–3、8–9 页，《回归分析》第 3 页，《灰色系统理论及其应用》第 11、14、16–17 页。采用移动平均、平滑、最小二乘与灰色预测的数学方法。相同验证日期、留出检验和未来重拟合由工作台实现。未执行外部程序。

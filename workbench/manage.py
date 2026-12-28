@@ -5,6 +5,8 @@ from decimal import Decimal, InvalidOperation
 import hashlib
 import importlib.util
 import json
+import os
+import tempfile
 from pathlib import Path
 import re
 import shutil
@@ -13,7 +15,7 @@ import xml.etree.ElementTree as ET
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 LANGS = ('zh', 'en')
-EXCLUDED = {'.git', '.agents', '.codex', '__pycache__', '.pytest_cache', 'node_modules'}
+EXCLUDED = {'.git', '.agents', '.codex', '__pycache__', '.pytest_cache', 'node_modules', '.venv'}
 
 
 def read_json(path):
@@ -23,7 +25,19 @@ def read_json(path):
 def write_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    # Serialize before touching the previous registration. A killed writer can
+    # leave a temporary file but never a partially written state.json.
+    data = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n'
+    f = tempfile.NamedTemporaryFile('w', encoding='utf-8', newline='\n', dir=path.parent,
+                                    prefix='.workbench-', suffix='.tmp', delete=False)
+    try:
+        with f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(f.name, path)
+    finally:
+        Path(f.name).unlink(missing_ok=True)
 
 
 def digest(path):
@@ -35,8 +49,19 @@ def digest(path):
 
 
 def json_value(root, ref):
-    value = read_json(inside(root, ref['path']))
+    def unique(pairs):
+        result = dict(pairs)
+        if len(pairs) != len(result):
+            raise ValueError('Duplicate JSON key in computed source')
+        return result
+
+    value = json.loads(inside(root, ref['path']).read_text(encoding='utf-8-sig'),
+                       parse_float=Decimal, object_pairs_hook=unique)
     for key in ref['key']:
+        if isinstance(value, list):
+            if not re.fullmatch(r'0|[1-9][0-9]*', str(key)):
+                raise ValueError('Use a nonnegative array index in the source key')
+            key = int(key)
         value = value[key]
     number = Decimal(str(value))
     if not number.is_finite():
@@ -101,6 +126,8 @@ def new_config(project_id, contest, year, work_lang, submit_lang, mode):
 def init_project(root, project_id, contest, year, work_lang='zh', submit_lang=None, mode='prepare'):
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', project_id):
         raise ValueError('Project ID must use lowercase ASCII letters, digits and hyphens (1–64 chars).')
+    if re.fullmatch(r'(?:con|prn|aux|nul|com[1-9]|lpt[1-9])', project_id):
+        raise ValueError('Reserved Windows device name. Use a portable project ID such as practice-1.')
     prof = profile(root, contest, year)
     submit_lang = submit_lang or prof['default_submission_language']
     if work_lang not in LANGS or submit_lang not in LANGS:
@@ -112,7 +139,8 @@ def init_project(root, project_id, contest, year, work_lang='zh', submit_lang=No
     if dest.exists() or any(x['id'] == project_id for x in registry['projects']):
         raise ValueError('Project already exists; initialization never overwrites existing work.')
     conf = new_config(project_id, contest, year, work_lang, submit_lang, mode)
-    # All validation precedes creation. No external process or user code is executed.
+    # Claim the directory exclusively before writing any files.
+    dest.mkdir(parents=True, exist_ok=False)
     for relative in ['inputs/raw', 'src', 'results', 'figures/zh', 'figures/en', 'paper/zh', 'paper/en',
                      'references', 'workflow_control', 'submission']:
         (dest / relative).mkdir(parents=True, exist_ok=True)
@@ -304,8 +332,27 @@ def check_project(root, project_id):
             issue('ERROR', 'AI_BOUNDARY', 'AI boundary contradicts no-AI declaration.')
     if prof.get('contest') == 'cumcm' and deliver.get('ai_used') == 'yes' and not deliver.get('ai_details'):
         issue('PENDING', 'AI_DETAILS', 'Required AI工具使用详情.pdf must be included in supporting materials.')
-    state = inside(base, conf.get('paths', {}).get('workflow', 'workflow_control')) / 'state.json'
-    prior = read_json(state) if state.is_file() else {}
+    prior = {}
+    checkpoint_status = 'NOT_VERIFIED'
+    try:
+        directory = Path(conf.get('paths', {}).get('workflow', 'workflow_control'))
+        state = inside(base, directory / 'state.json')
+        if state.is_file():
+            record = read_json(state)
+            if not isinstance(record, dict) or not isinstance(record.get('contest', {}), dict):
+                raise ValueError('Expected a workflow state object with a valid contest section')
+            prior = record
+        checkpoint = prior.get('checkpoint')
+        if (isinstance(checkpoint, dict) and checkpoint.get('path')
+                and re.fullmatch('[0-9a-fA-F]{64}', str(checkpoint.get('hash', '')))):
+            file = inside(base, checkpoint['path'])
+            if file.is_file() and digest(file) == checkpoint['hash'].lower():
+                checkpoint_status = 'VERSION_MATCH'
+            else:
+                checkpoint_status = 'STALE'
+                issue('ERROR', 'CHECKPOINT_STALE', checkpoint['path'])
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        issue('ERROR', 'WORKFLOW_STATE', str(exc))
     if prior.get('contest') and prior['contest'].get('name') not in [conf.get('contest', {}).get('name'), '全国大学生数学建模竞赛' if conf.get('contest', {}).get('name') == 'cumcm' else None]:
         issue('ERROR', 'STATE_CONTEST', 'Workflow state and project contest differ; reconcile before reusing gates.')
     if prior.get('contest') and str(prior['contest'].get('year')) != str(conf.get('contest', {}).get('year')):
@@ -318,8 +365,12 @@ def check_project(root, project_id):
         issue('ERROR', 'STATE_PROBLEM', 'Workflow state and problem letter differ; old task gates cannot migrate.')
     if conf.get('submission', {}).get('status') == 'SUBMISSION_CONFIRMED':
         receipt = conf['submission'].get('receipt')
-        if not receipt:
-            issue('ERROR', 'SUBMISSION_RECEIPT', 'Confirmed status cannot be asserted without actual platform receipt evidence.')
+        try:
+            proof = inside(base, receipt)
+            if not proof.is_file() or not proof.stat().st_size or digest(proof) != conf['submission'].get('receipt_sha256'):
+                raise ValueError('Expected a nonempty local receipt file and matching receipt_sha256.')
+        except (OSError, TypeError, ValueError) as exc:
+            issue('ERROR', 'SUBMISSION_RECEIPT', str(exc))
     for comparison in conf.get('consistency_checks', []):
         try:
             a, b = json_value(base, comparison['left']), json_value(base, comparison['right'])
@@ -357,11 +408,31 @@ def check_project(root, project_id):
                     issue('ERROR', 'LEGACY_INPUT_CHANGED', str(original.relative_to(base)))
         except (ValueError, OSError, KeyError, TypeError) as exc:
             issue('ERROR', 'LEGACY_INPUT_MANIFEST', str(exc))
+    if conf.get('paths', {}).get('evidence_ledger'):
+        # Fast stale-file detection without importing optional PDF packages.
+        try:
+            ledger = read_json(inside(base, conf['paths']['evidence_ledger']))
+            versions = ledger['sha256']
+            if not isinstance(versions, dict) or not versions or ledger['spec'] not in versions:
+                raise ValueError('Missing frozen artifact map.')
+            for name in [conf['paths']['result_contract'], manuscript.get('authoritative_source'), deliver.get('solution')]:
+                if name and name not in versions:
+                    issue('ERROR', 'UNBOUND_ARTIFACT', name)
+            for name, expected in versions.items():
+                path = inside(base, name)
+                if not path.is_file() or digest(path) != expected:
+                    issue('ERROR', 'STALE_ARTIFACT', name)
+        except (OSError, TypeError, KeyError, ValueError) as exc:
+            issue('ERROR', 'EVIDENCE_LEDGER', str(exc))
     verdict = 'FAIL' if any(x['level'] == 'ERROR' for x in issues) else 'PENDING' if issues else 'CONFIG_CHECKS_PASS'
     return {'id': project_id, 'root': str(base), 'contest': conf.get('contest'), 'languages': langs,
             'mode': conf.get('mode'), 'lifecycle': conf.get('lifecycle'), 'config_status': verdict,
             'prior_workflow_completion': prior.get('completion_status', 'NOT_VERIFIED'),
-            'submission_status': conf.get('submission', {}).get('status', 'NOT_SUBMITTED'),
+            'workflow': {'phase': prior.get('current_phase'), 'recorded_gates': prior.get('gates', {}),
+                         'checkpoint': checkpoint_status, 'recorded_next_action': prior.get('next_action'),
+                         'repair_before_resuming': [x for x in issues if x['level'] == 'ERROR']},
+            'submission_status': ('NOT_VERIFIED' if any(x['code'] == 'SUBMISSION_RECEIPT' for x in issues)
+                                  else conf.get('submission', {}).get('status', 'NOT_SUBMITTED')),
             'full_compliance': 'NOT_VERIFIED', 'issues': issues,
             'manual_checks': ['Current official/local rules and deadlines', 'Mathematics and source data',
                               'Bilingual semantic/number/unit consistency', 'Every rendered page and anonymity',
@@ -380,7 +451,7 @@ def probe_module(name):
     user a toolchain works when every later command will fail.
     """
     try:
-        importlib.import_module(name)
+        module = importlib.import_module(name)
     except ImportError as exc:
         try:
             present = importlib.util.find_spec(name) is not None
@@ -389,7 +460,7 @@ def probe_module(name):
         return {'status': 'BROKEN' if present else 'MISSING', 'detail': str(exc)}
     except Exception as exc:
         return {'status': 'BROKEN', 'detail': f'{type(exc).__name__}: {exc}'}
-    return {'status': 'OK', 'detail': None}
+    return {'status': 'OK', 'detail': None, 'version': getattr(module, '__version__', None)}
 
 
 def doctor():
@@ -398,6 +469,10 @@ def doctor():
     return {'python': sys.version.split()[0], 'executable_path': sys.executable,
             'modules': {name: item['status'] == 'OK' for name, item in details.items()},
             'module_details': details,
+            'repair': {'optional_packages': [sys.executable, '-m', 'pip', 'install', '-r',
+                                             str(DEFAULT_ROOT / 'workbench/requirements-optional.txt')],
+                       'broken_imports': 'Inspect module_details and run python -m pip check in this interpreter.',
+                       'documents': 'Install external tools separately. Export a real document and inspect each page.'},
             'executables': executables,
             'blocking': {'modules_missing': [n for n, i in details.items() if i['status'] == 'MISSING'],
                          'modules_broken': [n for n, i in details.items() if i['status'] == 'BROKEN'],
@@ -421,11 +496,11 @@ def doctor_exit_code(report, strict=False):
     return 0
 
 
-LINK_ROOTS = ('README.md', 'AGENTS.md', '使用指南.md', 'workbench')
+LINK_ROOTS = ('README.md', 'AGENTS.md', '使用指南.md', 'workbench', 'skills')
 LOCAL_ONLY = ('work/', 'projects/', 'workbench/registry.json', 'workbench/rule-evidence/')
 LINK_PATTERN = re.compile(r'!?\[[^\]]*\]\(([^)\s]+)\)')
 SKIP_SCHEMES = ('http://', 'https://', 'mailto:', 'tel:', 'data:', 'file:')
-LINK_SKIP_DIRS = {'__pycache__', '.pytest_cache', '.git', 'node_modules'}
+LINK_SKIP_DIRS = {'__pycache__', '.pytest_cache', '.git', 'node_modules', '.venv'}
 
 
 def _markdown_files(root, relative):
@@ -434,7 +509,9 @@ def _markdown_files(root, relative):
         return [path] if path.suffix.lower() == '.md' else []
     if not path.is_dir():
         raise ValueError(f'No such document or directory: {relative}')
-    return [p for p in path.rglob('*.md') if not LINK_SKIP_DIRS.intersection(p.parts)]
+    return [p for p in path.rglob('*.md') if not LINK_SKIP_DIRS.intersection(p.parts)
+            and p.resolve().is_relative_to(Path(root).resolve())
+            and not p.relative_to(Path(root).resolve()).as_posix().startswith(LOCAL_ONLY)]
 
 
 def linkcheck(root, paths=None):
@@ -462,7 +539,7 @@ def linkcheck(root, paths=None):
                 continue  # Notation such as x-x_0 is not a path.
             checked += 1
             resolved = (doc.parent / target).resolve()
-            if resolved.exists():
+            if resolved.is_relative_to(root) and resolved.exists():
                 continue
             if resolved.is_relative_to(root):
                 relative = resolved.relative_to(root).as_posix()
@@ -555,7 +632,7 @@ def main():
     sub.add_parser('list')
     link_cmd = sub.add_parser('linkcheck')
     link_cmd.add_argument('--path', action='append', default=[],
-                          help='Document or directory to check; repeatable. Defaults to the entry documents and workbench/.')
+                          help='Document or directory to check; repeatable. Defaults to the entry documents, skills/ and workbench/.')
     init = sub.add_parser('init')
     init.add_argument('id')
     init.add_argument('--contest', choices=['cumcm', 'mcm-icm', 'practice'], required=True)
@@ -589,6 +666,27 @@ def main():
     solution.add_argument('id')
     solution.add_argument('--contract', required=True, help='Project-relative JSON model and evidence paths')
     solution.add_argument('--report-language', choices=LANGS)
+    scenario = sub.add_parser('scenario-check', help='Compare inventory policies under paired demand draws')
+    scenario.add_argument('id')
+    scenario.add_argument('--spec', required=True, help='Project-relative demand and policy JSON')
+    pdf = sub.add_parser('pdf-check', help='Preflight the actual PDF configured for MCM/ICM 2027')
+    pdf.add_argument('id')
+    pdf.add_argument('--ai-tool', action='append', default=[], help='Check each declared tool in three sections')
+    plan = sub.add_parser('plan-check', help='Check question dependencies, input versions and availability')
+    plan.add_argument('id')
+    plan.add_argument('--plan', default='workflow_control/plan.json')
+    freeze = sub.add_parser('evidence-freeze', help='Pin checked result, CSV, figure and manuscript versions')
+    freeze.add_argument('id')
+    freeze.add_argument('--spec', required=True)
+    freeze.add_argument('--output', required=True)
+    evidence = sub.add_parser('evidence-check', help='Recheck project claims against the frozen ledger')
+    evidence.add_argument('id')
+    evidence.add_argument('--ledger', help='Project-relative ledger, defaults to the configured evidence ledger')
+    practice = sub.add_parser('practice', help='Run or resume the synthetic inventory exercise')
+    practice.add_argument('id')
+    practice.add_argument('--run', default='v1', help='Immutable version such as v1 or v2')
+    practice.add_argument('--through', choices=['solve', 'paper', 'pdf', 'verify'], default='verify')
+    practice.add_argument('--status', action='store_true', help='Read-only checkpoint and stale-file check')
     args = parser.parse_args()
     root = args.workspace.resolve()
     try:
@@ -606,6 +704,29 @@ def main():
             result = register_result(root,args.id,args.result_id,args.source,args.key,args.unit,args.scope,args.replace)
         elif args.command == 'bind-translation':
             result = bind_translation(root,args.id,args.target,args.target_language,args.result_id,args.refresh)
+        elif args.command == 'practice':
+            from practice import inventory
+            result = inventory(root, args.id, args.run, args.through, args.status)
+        elif args.command in ('evidence-check', 'evidence-freeze'):
+            from evidence import check_evidence, freeze_evidence
+            base, conf = find_project(root, args.id)
+            if args.command == 'evidence-freeze':
+                result = freeze_evidence(base, conf, args.spec, args.output)
+            else:
+                ledger = args.ledger or conf['paths'].get('evidence_ledger', 'workflow_control/evidence-ledger.json')
+                result = check_evidence(base, conf, ledger)
+        elif args.command == 'plan-check':
+            from planning import check_plan
+            base, conf = find_project(root, args.id)
+            result = check_plan(base, args.plan)
+        elif args.command == 'pdf-check':
+            from delivery import inspect_project_pdf
+            base, conf = find_project(root, args.id)
+            result = inspect_project_pdf(base, conf, args.ai_tool)
+        elif args.command == 'scenario-check':
+            from scenarios import check_scenario
+            base, conf = find_project(root, args.id)
+            result = check_scenario(base, args.spec)
         elif args.command in ('experiment-check', 'solution-check'):
             base,conf=find_project(root,args.id)
             language = args.report_language or conf['languages']['working']
@@ -632,7 +753,7 @@ def main():
         if args.command == 'linkcheck':
             return 1 if result['missing'] else 0
         return 1 if ((isinstance(result, list) and any(x.get('config_status') == 'FAIL' for x in result))
-                     or (args.command in ('experiment-check','solution-check') and result['status']=='FAIL')) else 0
+                     or (isinstance(result, dict) and result.get('status') == 'FAIL')) else 0
     except (ValueError, OSError, KeyError, TypeError, InvalidOperation, IndexError) as exc:
         print(json.dumps({'error': str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
