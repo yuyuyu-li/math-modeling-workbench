@@ -63,3 +63,7 @@
 上个远端检查点 `f07c9ad`。临时克隆在计算额度恢复后已重置，按远端前 8 个提交与上轮记录恢复未推送的练习。运行 `python workbench/manage.py practice supply --through solve`，查询 `--status` 后省略选项续做。实际导出 PDF 56,800 字节，SHA-256 为 `d0866bea3a9751281973bc2e149fa0f6d8d646135d21c4624b3b61b35295a50a`，与中断前一致。Poppler 逐页渲染查看了英文摘要、正文表格、双图及文献、AI 说明四页，未见裁切。机器预检计 3 页解答，第 4 页为 AI 说明。
 
 `python -m pytest -q workbench/tests/test_practice.py workbench/tests/test_evidence.py` 20 项通过。通过禁用 site-packages 触发绘图中断，恢复依赖后续跑，比较原始求解文件时间和哈希、两版产物、坏检查点及人工改稿保护。英文主稿和 PDF 5 指标共 20 处数字与单位吻合。check --all 对练习返回 PENDING，保留规则、独立审核和翻译状态。下一步发布轻量练习实物、核对技能版本与全套 CI。未使用官方模板或真实日志，无实际提交。
+
+## J · 可直接检查的样本
+
+上个远端检查点 `9dae225`，已在原仓库创建 [PR #1](https://github.com/yuyuyu-li/math-modeling-workbench/pull/1)。只发布[自建练习](examples/inventory-report/README.md)的数值、图、表、英文稿、PDF 和不含本机路径的摘要。未发布项目目录、登记、原始比赛材料或控制台全日志。`python -m pytest workbench/tests/test_published_report.py -q` 通过，包含对照复算和 LF 规范化文件摘要。练习目录 11 个文档链接全部有效。下一步更新使用入口、验证清单，核对最终提交的 Windows CI 和文件差异。

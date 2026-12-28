@@ -1,0 +1,45 @@
+{
+  "command": "python workbench/manage.py practice shop --run v1",
+  "environment": {
+    "python": "3.12.16",
+    "os": "Linux",
+    "numpy": "2.3.5",
+    "matplotlib": "3.10.8",
+    "pdfplumber": "0.11.9"
+  },
+  "input_sha256": "5cc415ab2ca217c688404ad68b8f6a2d38e468741eb2b3e28f84b02acbd7b426",
+  "sha256": {
+    "0000000.pdf": "d0866bea3a9751281973bc2e149fa0f6d8d646135d21c4624b3b61b35295a50a",
+    "inventory.json": "9545e19d8747f28e531a9c269c08b0a69fca031c456b1b5f0007d0c5cca15ffc",
+    "inventory.md": "33bfcee12e7d8f467651af5da0025d46bdb4e322af82d84dfec957dc92ab6461",
+    "policies.csv": "383b22811b971b406be34c5ce65f3701019d1fa476a3633ff7585ecb5e9c7b41",
+    "policies.svg": "cab52fd0461d0a53085e46fd0c15261d4dfd2804d6f43c352ea6a69ff5e0257f"
+  },
+  "pdf": {
+    "profile_id": "mcm-icm-2027",
+    "rules_checked_at": "2026-12-27",
+    "total_pages": 4,
+    "solution_pages": 3,
+    "references_page": 3,
+    "ai_heading_pages": [
+      4
+    ],
+    "ai_tool_pages": {
+      "Codex": {
+        "solution before references": [
+          3
+        ],
+        "references": [
+          3
+        ],
+        "AI report": [
+          4
+        ]
+      }
+    },
+    "machine_checks_pass": true,
+    "warnings": [],
+    "errors": [],
+    "full_compliance": "NOT_VERIFIED"
+  }
+}
