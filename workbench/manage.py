@@ -332,8 +332,27 @@ def check_project(root, project_id):
             issue('ERROR', 'AI_BOUNDARY', 'AI boundary contradicts no-AI declaration.')
     if prof.get('contest') == 'cumcm' and deliver.get('ai_used') == 'yes' and not deliver.get('ai_details'):
         issue('PENDING', 'AI_DETAILS', 'Required AI工具使用详情.pdf must be included in supporting materials.')
-    state = inside(base, conf.get('paths', {}).get('workflow', 'workflow_control')) / 'state.json'
-    prior = read_json(state) if state.is_file() else {}
+    prior = {}
+    checkpoint_status = 'NOT_VERIFIED'
+    try:
+        directory = Path(conf.get('paths', {}).get('workflow', 'workflow_control'))
+        state = inside(base, directory / 'state.json')
+        if state.is_file():
+            record = read_json(state)
+            if not isinstance(record, dict) or not isinstance(record.get('contest', {}), dict):
+                raise ValueError('Expected a workflow state object with a valid contest section')
+            prior = record
+        checkpoint = prior.get('checkpoint')
+        if (isinstance(checkpoint, dict) and checkpoint.get('path')
+                and re.fullmatch('[0-9a-fA-F]{64}', str(checkpoint.get('hash', '')))):
+            file = inside(base, checkpoint['path'])
+            if file.is_file() and digest(file) == checkpoint['hash'].lower():
+                checkpoint_status = 'VERSION_MATCH'
+            else:
+                checkpoint_status = 'STALE'
+                issue('ERROR', 'CHECKPOINT_STALE', checkpoint['path'])
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        issue('ERROR', 'WORKFLOW_STATE', str(exc))
     if prior.get('contest') and prior['contest'].get('name') not in [conf.get('contest', {}).get('name'), '全国大学生数学建模竞赛' if conf.get('contest', {}).get('name') == 'cumcm' else None]:
         issue('ERROR', 'STATE_CONTEST', 'Workflow state and project contest differ; reconcile before reusing gates.')
     if prior.get('contest') and str(prior['contest'].get('year')) != str(conf.get('contest', {}).get('year')):
@@ -409,6 +428,9 @@ def check_project(root, project_id):
     return {'id': project_id, 'root': str(base), 'contest': conf.get('contest'), 'languages': langs,
             'mode': conf.get('mode'), 'lifecycle': conf.get('lifecycle'), 'config_status': verdict,
             'prior_workflow_completion': prior.get('completion_status', 'NOT_VERIFIED'),
+            'workflow': {'phase': prior.get('current_phase'), 'recorded_gates': prior.get('gates', {}),
+                         'checkpoint': checkpoint_status, 'recorded_next_action': prior.get('next_action'),
+                         'repair_before_resuming': [x for x in issues if x['level'] == 'ERROR']},
             'submission_status': ('NOT_VERIFIED' if any(x['code'] == 'SUBMISSION_RECEIPT' for x in issues)
                                   else conf.get('submission', {}).get('status', 'NOT_SUBMITTED')),
             'full_compliance': 'NOT_VERIFIED', 'issues': issues,
@@ -429,7 +451,7 @@ def probe_module(name):
     user a toolchain works when every later command will fail.
     """
     try:
-        importlib.import_module(name)
+        module = importlib.import_module(name)
     except ImportError as exc:
         try:
             present = importlib.util.find_spec(name) is not None
@@ -438,7 +460,7 @@ def probe_module(name):
         return {'status': 'BROKEN' if present else 'MISSING', 'detail': str(exc)}
     except Exception as exc:
         return {'status': 'BROKEN', 'detail': f'{type(exc).__name__}: {exc}'}
-    return {'status': 'OK', 'detail': None}
+    return {'status': 'OK', 'detail': None, 'version': getattr(module, '__version__', None)}
 
 
 def doctor():

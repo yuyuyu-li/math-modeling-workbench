@@ -29,6 +29,12 @@ Read [bilingual-evidence.md](references/bilingual-evidence.md) before translatin
 
 ## Production and review routing
 
+For a first end-to-end exercise, run `practice <new-id>` in a fresh project. Use [the inventory handout](../../workbench/examples/inventory-report/README.md) to inspect the expected output and [the recovery guide](../../workbench/使用指南.md) to resume. Never point this exercise at a live or historical project.
+
+After route selection, map each question, alternative, baseline, fallback and data availability to a [decision-time plan](references/planning.md). Run `plan-check` before using the results. For a bounded LP, mixed-integer linear program or capacitated single-commodity flow, follow [operations research checks](references/operations.md). Report independent bounds separately from solver status. For discrete one-period stocking, use [scenario-check](references/scenarios.md) to contrast expected loss, simulation error and decision sensitivity.
+
+Before drafting claims, follow [the evidence ledger](references/evidence.md). Freeze reviewed results, units, CSV cells, figure references, code and anchors for the summary and conclusion. Use `evidence-check` after changes. On a configured 2027 MCM/ICM project, run `pdf-check` against the exported PDF and keep the manual-review list.
+
 For a single regular series with observations available at each period end, use [rolling forecast comparisons](references/forecast.md) with `solution-check` and `kind=forecast`. Fix horizon and season from the task. Separate validation selection, terminal holdout and future forecasts. Retain baseline losses and warnings, including deterioration.
 
 For a single closed tour visiting every stop once, read [tour planning](references/tour.md) and use `solution-check` with `kind=tour`. Check that fixed costs and unconstrained visits fit the task. Keep candidate, best feasible route, bound and proof distinct.

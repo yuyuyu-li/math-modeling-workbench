@@ -19,7 +19,8 @@ def tracked_files(root):
               and not {'__pycache__','.pytest_cache'}.intersection(p.parts)]
     paths += [p for p in (root/'workbench/examples').rglob('*') if p.is_file()
               and not {'__pycache__','.pytest_cache'}.intersection(p.parts)]
-    for name in ['workbench/requirements-optional.txt', '.github/workflows/ci.yml']:
+    for name in ['README.md', 'AGENTS.md', '使用指南.md', 'workbench/使用指南.md', 'workbench/UPGRADE.md', 'utils/plot_style.py',
+                 'workbench/requirements-optional.txt', '.github/workflows/ci.yml']:
         if (root/name).is_file():
             paths.append(root/name)
     paths += list((root/'workbench/profiles').rglob('*.json'))
@@ -87,7 +88,7 @@ def main():
                    '-p', 'no:cacheprovider', f'--junitxml={out / "behavior-tests.xml"}']
         record = {'status':'RUNNING', 'started_at':datetime.now(timezone.utc).isoformat(),
                   'command':command, 'versions_before':version_hashes(ROOT),
-                  'scope':'Workbench unit/CLI integration and limited COMAP PDF preflight regression; no competition production run.'}
+                  'scope':'Workbench tests and synthetic practice exports, including limited COMAP PDF preflight. No contest submission.'}
         manage.write_json(out/'test-run.json', record)
         with (out/'test-command.log').open('w',encoding='utf-8') as stream:
             process = subprocess.run(command,cwd=ROOT,stdout=stream,stderr=subprocess.STDOUT,text=True,encoding='utf-8')

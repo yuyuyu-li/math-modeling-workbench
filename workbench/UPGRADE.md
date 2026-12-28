@@ -67,3 +67,15 @@
 ## J · 可直接检查的样本
 
 上个远端检查点 `9dae225`，已在原仓库创建 [PR #1](https://github.com/yuyuyu-li/math-modeling-workbench/pull/1)。只发布[自建练习](examples/inventory-report/README.md)的数值、图、表、英文稿、PDF 和不含本机路径的摘要。未发布项目目录、登记、原始比赛材料或控制台全日志。`python -m pytest workbench/tests/test_published_report.py -q` 通过，包含对照复算和 LF 规范化文件摘要。练习目录 11 个文档链接全部有效。下一步更新使用入口、验证清单，核对最终提交的 Windows CI 和文件差异。
+
+## K · 使用入口和恢复检查
+
+上个远端检查点 `a82480f` 的 [Windows CI](https://github.com/yuyuyu-li/math-modeling-workbench/actions/runs/52208620604) 在 Windows Server 2025、Python 3.13.17 通过 369 项测试（46.83 秒）。该环境没有 xelatex、latexmk、pandoc、soffice 和 pdftoppm，练习仍通过 Matplotlib 实际生成 PDF 并由 pdfplumber 提取检查。没有在 Windows 上验证外部转换器。
+
+四个主技能已接通分问、模型、证据与交付。补充中文快速开始、Windows 虚拟环境、工具版本、只读步骤与检查点错误定位。Linux 实跑 doctor --strict、linkcheck（37 文档，169 链接，16 个本机引用，0 缺失）、check --all（3 个练习均 PENDING，0 项错误）、practice handout、plan-check、evidence-check 和 pdf-check。20 项文件版本和 20 处论文数值匹配。项目管理、链接、验证证据和练习回归 106 项通过。下一步以 verify.py、refresh.py 及最终 PR 的 Windows 日志为准。
+
+## 复验和续做
+
+1. 在干净克隆激活隔离环境，按工作台指南安装可选依赖。运行 `python workbench/verify.py --evidence-dir work/2027-final-01`。已占用的本机路径须换新编号。
+2. 用同一目录运行 `python workbench/refresh.py --evidence-dir work/2027-final-01`。汇总计数保存到技能清单，含项目路径的详细日志仅保存在本机。最终提交、Windows 构建和对照结果见 PR #1。
+3. 续做前先看 `git status -sb` 和 `git log -1 --oneline`。重验公开案例时使用新的练习 ID。新赛季先核对官方规则及模板，再建立对应配置。不得沿用国赛 2026 或把摘要页、AI 记录、旧检查状态直接复制为当届通过。

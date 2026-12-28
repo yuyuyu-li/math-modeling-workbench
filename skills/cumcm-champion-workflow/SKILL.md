@@ -83,6 +83,8 @@ Formal-paper work first enters `skills/modeling-paper-editor/SKILL.md`; the edit
 
 For model design, numerical verification and result interpretation, read the relevant branch of the shared [model validation protocol](../../.agents/skills/math-modeling/references/模型验证协议.md). Pass its applicable checks to the modeling, programming and writing roles within their existing artifacts.
 
+Before solving, run [plan-check](../modeling-workbench/references/planning.md) when a question plan is available. Trace baselines, information dates and fallback triggers. Use the [LP, MILP and flow checks](../modeling-workbench/references/operations.md) or [paired stocking simulations](../modeling-workbench/references/scenarios.md) only within their assumptions. Before accepting the paper, recheck [the frozen evidence and exported PDF](../modeling-workbench/references/evidence.md). Missing versions invalidate the affected downstream gates. Keep synthetic exercise status separate from the competition gates.
+
 When forecasting a regular univariate series, [check observation timing and run rolling validation](../modeling-workbench/references/forecast.md). Set the decision horizon before fitting. Preserve poor holdout results and treat any later tuning as requiring a new test period.
 
 For single closed tours, [check the route assumptions](../modeling-workbench/references/tour.md) before solving. Report visit coverage, return cost, baseline and optimality evidence. Keep time windows, multiple vehicles and capacity constraints in their own models.

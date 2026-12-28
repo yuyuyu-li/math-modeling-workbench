@@ -69,7 +69,7 @@ def main():
              'behavior_tests':tests,'test_xml_sha256':manage.digest(xml),
              'version_bound_test_evidence':proof,
              'independent_review':independent,
-             'scope':'Workbench upgrade only; no modeling, translation, rendered paper or submission verified',
+             'scope':'Workbench tests include synthetic practice only. No live competition paper, translation or submission certified.',
              'discovery':manage.discover(ROOT)}
     manage.write_json(OUT/'validation.json',summary)
     manifest_path=ROOT/'skills/skill-stack-manifest.json'

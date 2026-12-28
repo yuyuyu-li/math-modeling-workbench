@@ -29,6 +29,8 @@ For each question record requested output, decision maker, available information
 
 At training handoff give actual artifacts and the next evidence gap. At contest handoff apply the controller's gates, and include task-specific requested letters/memos alongside the scientific report. Do not start automatic external submission or mark receipt without human/platform evidence.
 
+For a registered 2027 project, use [the workbench evidence guide](../modeling-workbench/references/evidence.md). Run `python workbench/manage.py pdf-check <id>` on the configured candidate, adding one `--ai-tool` per tool actually used. It calls the same helper described below. Recheck the numeric ledger after export.
+
 ## PDF preflight helper
 
 仅用于 [2027 美赛配置](../../workbench/profiles/mcm-icm-2027.json)。先实际导出英文 PDF。检测到排版软件或运行 `doctor` 不能证明已导出。读 PDF 需要同一 Python 环境下的 `pdfplumber`，可用 `python -m pip install pdfplumber` 安装。以下用虚拟队号演示，从工作台根目录执行，改用真实路径、队号、页码及披露记录。报告含本地路径、队号和元数据，只保存在私有项目中。

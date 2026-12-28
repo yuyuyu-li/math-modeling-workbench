@@ -462,3 +462,28 @@ def test_missing_receipt_cannot_be_reported_as_confirmed(workspace):
     save(base, conf)
     assert wb.check_project(workspace, 'sample')['submission_status'] == 'NOT_VERIFIED'
     assert 'SUBMISSION_RECEIPT' in codes(workspace)
+
+
+def test_check_reconciles_checkpoint_without_rewriting_state(workspace):
+    base = setup_project(workspace)
+    state = base/'workflow_control/state.json'
+    snapshot = base/'results/snapshot.json'
+    wb.write_json(snapshot, {'loss': 31})
+    record = wb.read_json(state)
+    record['checkpoint'] = {'path': 'results/snapshot.json', 'hash': wb.digest(snapshot)}
+    wb.write_json(state, record)
+    before = state.read_bytes()
+    report = wb.check_project(workspace, 'sample')['workflow']
+    assert report['checkpoint'] == 'VERSION_MATCH' and report['phase'] == 'PREPARATION'
+    assert report['recorded_gates'] == {'G0': 'PENDING'}
+    wb.write_json(snapshot, {'loss': 32})
+    report = wb.check_project(workspace, 'sample')['workflow']
+    assert report['checkpoint'] == 'STALE'
+    assert report['repair_before_resuming'][0]['code'] == 'CHECKPOINT_STALE'
+    assert state.read_bytes() == before
+
+
+def test_corrupt_state_reported_as_project_error(workspace):
+    base = setup_project(workspace)
+    (base/'workflow_control/state.json').write_text('{')
+    assert 'WORKFLOW_STATE' in codes(workspace)
