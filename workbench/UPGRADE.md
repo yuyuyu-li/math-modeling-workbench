@@ -85,3 +85,9 @@
 上一个提交 `0b1c65b`。Linux Python 3.12.16 通过 374 项，0 失败、0 错误、0 跳过，计时 19.93 秒。anyio 在加载 pytest 插件时提示一条上游弃用警告。verify.py 实际执行全套测试，refresh.py 校验四个主技能均返回 0，失效链接为 0。共享清单只记录本机验证的范围与计数，不能充当独立审稿或比赛通过记录。此记录写入后重新运行验证，最终版本见清单和 PR #1 的 CI。
 
 阶段验收后保留本分支，未合并 main。后续维护包括按当届通知核对正式规则及模板、使用真实项目复核人工门禁，以及在需要时单独测试 Word/LaTeX 导出。没有给练习生成真实比赛资格、官方回执或获奖判断。
+
+## M · 限时巡回与独立验算（2026-12-30）
+
+分支 `upgrade/2027-timed-practice` 以尚未合并的 [PR #1](https://github.com/yuyuyu-li/math-modeling-workbench/pull/1) 的 `411ab41` 为基线。前 374 项属于上一轮。自建[16 站有向配送练习](examples/timed-tour/README.md)实跑 `tour-run`，超时返回区间 [147, 209] 分钟，10 次展开后为 [156, 209]，再展开 100 次闭合到 164 分钟。独立重算 855 个前缀分区和 Held–Karp 动态规划的结果一致。状态与独立验证只读，登记为 PROVIDED。单一版本仅一个写入进程，限时仅限分支搜索，启动、复核与落盘另计。
+
+Linux Python 3.12.16 执行 `python -m pytest workbench/tests/test_timed_tour.py workbench/tests/test_tours.py workbench/tests/test_benchmarks.py -q`，67 项通过，含 32 个新增用例。下一步接 Windows 一键入口、依赖和交付核对，最后检查全套回归和 PR 状态。

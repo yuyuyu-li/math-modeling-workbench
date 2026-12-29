@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "kind": "tour",
+  "unit": "min",
+  "start": "Hub",
+  "costs": "inputs/timed-tour/roads.json"
+}

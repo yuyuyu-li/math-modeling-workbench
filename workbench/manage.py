@@ -687,6 +687,15 @@ def main():
     practice.add_argument('--run', default='v1', help='Immutable version such as v1 or v2')
     practice.add_argument('--through', choices=['solve', 'paper', 'pdf', 'verify'], default='verify')
     practice.add_argument('--status', action='store_true', help='Read-only checkpoint and stale-file check')
+    tour = sub.add_parser('tour-run', help='Resume or independently verify a time-limited directed tour')
+    tour.add_argument('id')
+    tour.add_argument('--contract', required=True, help='Project-relative tour contract')
+    tour.add_argument('--run', default='v1')
+    tour.add_argument('--seconds', type=float, default=5.0, help='Search budget for this invocation')
+    tour.add_argument('--nodes', type=int, help='Optional deterministic search node budget')
+    tour_mode = tour.add_mutually_exclusive_group()
+    tour_mode.add_argument('--status', action='store_true', help='Read-only checkpoint validation')
+    tour_mode.add_argument('--verify', action='store_true', help='Independent read-only verification')
     args = parser.parse_args()
     root = args.workspace.resolve()
     try:
@@ -704,6 +713,10 @@ def main():
             result = register_result(root,args.id,args.result_id,args.source,args.key,args.unit,args.scope,args.replace)
         elif args.command == 'bind-translation':
             result = bind_translation(root,args.id,args.target,args.target_language,args.result_id,args.refresh)
+        elif args.command == 'tour-run':
+            from timed_tour import run_tour
+            base, _ = find_project(root, args.id)
+            result = run_tour(base, args.contract, args.run, args.seconds, args.nodes, args.status, args.verify)
         elif args.command == 'practice':
             from practice import inventory
             result = inventory(root, args.id, args.run, args.through, args.status)
